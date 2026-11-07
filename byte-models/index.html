@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WFTE4NBDQ1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-WFTE4NBDQ1');
+</script>
+<link rel="icon" type="image/png" href="../favicon.png">
+<title>Byte Models</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    background: #0a0a0f;
+  }
+
+  #narrative-panel {
+    width: 40%;
+    min-width: 340px;
+    height: 100vh;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 10;
+    box-shadow: 4px 0 30px rgba(0,0,0,0.3);
+  }
+
+  #narrative-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 4.5rem 2.5rem 3rem;
+    overflow-y: auto;
+  }
+
+  /* auto margins centre a short stage; with justify-content centred instead,
+     a long stage would overflow both ends and clip under the branding */
+  .stage-inner { margin: auto 0; }
+
+  .stage-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 1rem;
+  }
+
+  .stage-title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.25;
+    margin-bottom: 1.2rem;
+  }
+
+  .stage-body {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #444;
+    font-weight: 400;
+  }
+
+  .stage-body p { margin-bottom: 0.9rem; }
+  .stage-body ol { margin: 0 0 0.9rem 1.2rem; font-size: 0.95em; line-height: 1.6; }
+  .stage-body li { margin-bottom: 0.5rem; }
+  .stage-body code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.88em;
+    background: #eee;
+    padding: 0.05em 0.35em;
+    border-radius: 4px;
+  }
+  .stage-body .mark {
+    display: inline-block; width: 1em; height: 1em;
+    vertical-align: -0.14em; margin: 0 0.1em;
+  }
+
+  .hl {
+    display: inline-block;
+    padding: 0.1em 0.45em;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.95em;
+    margin: 0 0.05em;
+  }
+
+  .hl-token   { background: rgba(255,183,77,0.2);  color: #e68a00; }
+  .hl-vector  { background: rgba(66,165,245,0.2);  color: #1565c0; }
+  .hl-predict { background: rgba(102,187,106,0.2); color: #2e7d32; }
+  .hl-cycle   { background: rgba(239,83,80,0.2);   color: #c62828; }
+
+  /* Branding */
+  .branding {
+    position: absolute;
+    top: 1rem;
+    left: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    z-index: 20;
+  }
+
+  .branding-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .branding-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #666;
+    letter-spacing: 0.04em;
+  }
+
+  .branding-title {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #999;
+    letter-spacing: 0.02em;
+  }
+
+  .site-nav {
+    display: flex;
+    gap: 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-top: 0.15rem;
+  }
+  .site-nav a {
+    color: #999;
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .site-nav a:hover { color: #666; }
+  .site-nav a.current { color: #666; border-bottom-color: #666; }
+  #source-link {
+    padding: 0 2.5rem 0.9rem;
+    font-size: 0.75rem;
+    color: #999;
+  }
+  #source-link a {
+    color: #888;
+    text-decoration: none;
+    border-bottom: 1px solid #ddd;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  #source-link a:hover { color: #444; border-bottom-color: #888; }
+
+  .branding-links {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .branding-links a {
+    display: flex;
+    color: #888;
+    transition: color 0.2s;
+  }
+
+  .branding-links a:hover { color: #555; }
+
+  .branding-links svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  /* Navigation */
+  #nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    border-top: 1px solid #e0e0e0;
+    background: #fff;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.5rem;
+    border: 2px solid #222;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: #222;
+    color: #fff;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .nav-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+
+  #progress {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ccc;
+    transition: all 0.35s;
+  }
+
+  .dot.active { background: #222; transform: scale(1.3); }
+  .dot.visited { background: #888; }
+
+  #narrative-content { transition: opacity 0.35s ease; }
+  #narrative-content.fading { opacity: 0; }
+
+  /* ===================================================================
+     VIZ PANEL: the two visuals, re-themed for dark
+     =================================================================== */
+  :root{
+    --bg:#0a0a0f; --card:#15161c; --border:#2a2d38;
+    --ink:#e8e8ee; --muted:#8a8f9c; --faint:#2a2d38;
+    --blue:#42a5f5; --green:#66bb6a; --amber:#ffb74d; --coral:#ef5350;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+
+  #viz-panel {
+    flex: 1;
+    position: relative;
+    height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* auto margins centre the stage when it fits and let the panel scroll
+     when it does not, which justify-content:center would clip */
+  #viz-inner {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px;
+  }
+  #stage {
+    margin: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  /* the two visuals cross-fade; the hidden one is lifted out of flow so
+     the visible one alone sets the stage height */
+  .viz {
+    transition: opacity .45s ease;
+  }
+  .viz.hidden {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    left: 0; right: 0; top: 0;
+  }
+
+  /* ---------- visual A: the Olmo vs Bolmo board ---------- */
+  /* the board keeps the source's fixed coordinates and is scaled as a whole
+     to the panel; the wrapper takes the scaled size so flex centring works */
+  #boardWrap{position:relative;overflow:visible}
+  #board{
+    position:absolute;left:0;top:0;transform-origin:0 0;
+    display:flex;gap:40px;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:16px;line-height:1.4;color:var(--ink);
+  }
+  #viz-panel.stacked #board{flex-direction:column;gap:24px}
+  .col{position:relative;width:440px;height:800px;flex:none}
+
+  @keyframes wtwinkle{0%,40%,100%{opacity:0;transform:scale(1)}55%{opacity:.75;transform:scale(1.25)}70%{opacity:0;transform:scale(1)}}
+  .f{fill:#42a5f5;opacity:0;transform-box:fill-box;transform-origin:center;animation:wtwinkle 7s ease-in-out infinite}
+  .f.g{fill:#66bb6a}
+  .f.o{fill:#ffb74d}
+  @keyframes wjit{0%,100%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.5px)}75%{transform:translate(1px,1px)}}
+  @keyframes wjitbig{0%,100%{transform:translate(0,0)}25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,3px)}}
+  .train .f{opacity:.8;animation-name:wjit;animation-duration:1.4s !important;animation-timing-function:ease-in-out}
+  .train.big .f{animation-name:wjitbig;animation-duration:1.1s !important}
+  .train polygon:nth-child(2){animation:wjit 1.3s ease-in-out infinite}
+  .train.big polygon:nth-child(2){animation:wjitbig 1s ease-in-out infinite}
+  @keyframes wfade{from{opacity:0}to{opacity:1}}
+  .seqA{animation:wfade .9s ease-out .3s both}
+  .seqB{animation:wfade .9s ease-out 2s both}
+  @keyframes wfaint{0%,20%,100%{fill:#17253a}8%{fill:#20365a}}
+  .swf polygon:first-child{animation:wfaint 2.4s ease-in-out infinite;animation-delay:var(--d)}
+  @keyframes wsweep{0%,12%,100%{fill:#17253a}4%{fill:#2a5a95}}
+  .sw polygon:first-child{animation:wsweep 1.6s linear 10 both;animation-delay:var(--d)}
+  @keyframes wpop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .acc .o{opacity:0;animation:wpop .3s ease-out both}
+  @keyframes wdp{0%{fill:#172a1b}35%{fill:#2f7a3c}100%{fill:#172a1b}}
+  @keyframes wunlock{from{opacity:1}to{opacity:0}}
+  .unlock{animation:wunlock .8s ease-out .4s both}
+  .dfl .dp1{animation:wdp .3s ease-out 0.7s, wdp .3s ease-out 0.95s, wdp .3s ease-out 2.3s, wdp .3s ease-out 2.55s, wdp .3s ease-out 3.9s, wdp .3s ease-out 4.15s, wdp .3s ease-out 5.5s, wdp .3s ease-out 5.75s, wdp .3s ease-out 7.1s, wdp .3s ease-out 7.35s, wdp .3s ease-out 8.7s, wdp .3s ease-out 8.95s, wdp .3s ease-out 10.3s, wdp .3s ease-out 10.55s, wdp .3s ease-out 11.9s, wdp .3s ease-out 12.15s, wdp .3s ease-out 13.5s, wdp .3s ease-out 13.75s}
+  .dfl .dp2{animation:wdp .3s ease-out 0.74s, wdp .3s ease-out 0.99s, wdp .3s ease-out 2.34s, wdp .3s ease-out 2.59s, wdp .3s ease-out 3.94s, wdp .3s ease-out 4.19s, wdp .3s ease-out 5.54s, wdp .3s ease-out 5.79s, wdp .3s ease-out 7.14s, wdp .3s ease-out 7.39s, wdp .3s ease-out 8.74s, wdp .3s ease-out 8.99s, wdp .3s ease-out 10.34s, wdp .3s ease-out 10.59s, wdp .3s ease-out 11.94s, wdp .3s ease-out 12.19s, wdp .3s ease-out 13.54s, wdp .3s ease-out 13.79s}
+  .dfl .dp3{animation:wdp .3s ease-out 0.78s, wdp .3s ease-out 1.03s, wdp .3s ease-out 2.38s, wdp .3s ease-out 2.63s, wdp .3s ease-out 3.98s, wdp .3s ease-out 4.23s, wdp .3s ease-out 5.58s, wdp .3s ease-out 5.83s, wdp .3s ease-out 7.18s, wdp .3s ease-out 7.43s, wdp .3s ease-out 8.78s, wdp .3s ease-out 9.03s, wdp .3s ease-out 10.38s, wdp .3s ease-out 10.63s, wdp .3s ease-out 11.98s, wdp .3s ease-out 12.23s, wdp .3s ease-out 13.58s, wdp .3s ease-out 13.83s}
+  .dfl .dp4{animation:wdp .3s ease-out 0.82s, wdp .3s ease-out 1.07s, wdp .3s ease-out 2.42s, wdp .3s ease-out 2.67s, wdp .3s ease-out 4.02s, wdp .3s ease-out 4.27s, wdp .3s ease-out 5.62s, wdp .3s ease-out 5.87s, wdp .3s ease-out 7.22s, wdp .3s ease-out 7.47s, wdp .3s ease-out 8.82s, wdp .3s ease-out 9.07s, wdp .3s ease-out 10.42s, wdp .3s ease-out 10.67s, wdp .3s ease-out 12.02s, wdp .3s ease-out 12.27s, wdp .3s ease-out 13.62s, wdp .3s ease-out 13.87s}
+
+  /* stepping backwards or jumping shows a step's final state: the one-shot
+     sequences are skipped, the ambient twinkles keep going */
+  #board.instant .seqA, #board.instant .seqB, #board.instant .unlock,
+  #board.instant .sw polygon:first-child,
+  #board.instant .dfl .dp1, #board.instant .dfl .dp2,
+  #board.instant .dfl .dp3, #board.instant .dfl .dp4{animation:none}
+  #board.instant .acc .o, .acc.done .o{animation:none;opacity:1}
+
+  /* ---------- visual B: the flowerbed slip ---------- */
+  #slip{
+    width:min(680px,100%);
+    font-size:17px;line-height:1.6;color:var(--ink);
+  }
+  #slip .prompt{margin:0 0 18px;padding:2px 0 2px 16px;border-left:3px solid var(--border);color:var(--ink)}
+  #slip .prompt b{font-weight:650}
+  #slip .w{font-family:var(--mono);font-size:.92em;font-weight:600;white-space:nowrap}
+  #slip .answers{border:1px solid var(--border);border-radius:12px;background:var(--card);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 34px rgba(0,0,0,.25)}
+  #slip .row{display:grid;grid-template-columns:120px 1fr;gap:0 24px;padding:16px 24px;border-top:1px solid var(--border)}
+  #slip .row:first-child{border-top:0}
+  #slip .row.head{padding-top:12px;padding-bottom:12px;background:#1a1b22;color:var(--muted);font-size:14px}
+  #slip .head .label{visibility:hidden}
+  #slip .head .text{font-weight:600}
+  #slip .label{font-weight:650}
+  #slip .text{margin:0}
+  /* soft marks show where the slip happens without changing the answer's words */
+  #slip .slip{background:rgba(239,83,80,.18);border-radius:5px;padding:1px 5px;margin:0 -2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  #slip .fix{background:rgba(102,187,106,.18);border-radius:5px;padding:1px 5px;margin:0 -2px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:box-shadow .5s}
+  /* SVG marks instead of emoji keep glyph widths consistent across platforms */
+  #slip .mark{display:inline-block;width:1em;height:1em;vertical-align:-.14em;margin:0 .1em}
+  #slip .after{margin:20px 0 0;color:var(--muted);font-size:15px;transition:opacity .6s ease}
+  /* stage 8 shows the slip alone; stage 9 brings in the self-check and the verdict */
+  #slip:not(.verdict) .after{opacity:0}
+  #slip.verdict .fix{box-shadow:0 0 0 1px rgba(102,187,106,.55),0 0 18px rgba(102,187,106,.3)}
+  #viz-panel.stacked #slip{font-size:15px}
+  #viz-panel.stacked #slip .row{grid-template-columns:1fr;gap:4px;padding:14px 16px}
+  #viz-panel.stacked #slip .row.head{display:none}
+  #viz-panel.stacked #slip .w{white-space:normal;overflow-wrap:anywhere}
+
+  @media (prefers-reduced-motion: reduce){
+    #viz-panel *{animation:none !important;transition:none !important}
+    #board .acc .o{opacity:1}
+  }
+
+  @media (max-width: 800px) {
+    #source-link { padding: 0 1.5rem 0.6rem; }
+    body { flex-direction: column; }
+    #narrative-panel { width: 100%; height: 45vh; min-width: unset; }
+    #viz-panel { height: 55vh; }
+    #viz-inner { padding: 16px 16px 20px; }
+    #narrative-content { padding: 5rem 1.5rem 1.5rem; }
+    .stage-title { font-size: 1.4rem; }
+    .branding { left: 1.5rem; }
+    #nav-bar { padding: 1rem 1.5rem; }
+    .nav-btn { padding: 0.55rem 1rem; font-size: 0.9rem; }
+    #progress { gap: 0.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="narrative-panel">
+  <div class="branding">
+    <div class="branding-row">
+      <a href="https://dwmkerr.com" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">dwmkerr</a>
+      <div class="branding-links">
+      <a href="https://linkedin.com/in/dwmkerr" target="_blank" rel="noopener" title="LinkedIn">
+        <svg viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+      </a>
+      <a href="https://github.com/dwmkerr/llms-visualised" target="_blank" rel="noopener" title="GitHub">
+        <svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+      <a href="https://dwmkerr.substack.com" target="_blank" rel="noopener" title="Substack">
+        <svg viewBox="0 0 24 24"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>
+      </a>
+    </div>
+    </div>
+    <a href="https://github.com/dwmkerr/llms-visualised" target="_blank" rel="noopener" class="branding-title" style="text-decoration: none; color: inherit;">LLMs Visualised</a>
+    <nav class="site-nav"><a href="../index.html">LLMs Visualised</a><a href="../decision-models/index.html">Decision Models</a><a href="../byte-models/index.html" class="current" aria-current="page">Byte Models</a></nav>
+  </div>
+  <div id="narrative-content"></div>
+  <div id="source-link"><a href="https://dwmkerr.com/understanding-byte-models/" target="_blank" rel="noopener">From the article: Understanding Byte Models</a></div>
+  <div id="nav-bar">
+    <button class="nav-btn" id="btn-prev" disabled>
+      <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      Previous
+    </button>
+    <div id="progress"></div>
+    <button class="nav-btn" id="btn-next">
+      Next
+      <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="viz-panel">
+  <div id="viz-inner">
+  <div id="stage">
+
+  <!-- visual A: Olmo 3 and Bolmo side by side -->
+  <div id="vizA" class="viz">
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0"><defs><pattern id="wB" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.6" fill="#42a5f5" fill-opacity="0.22"/></pattern><pattern id="wG" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.6" fill="#66bb6a" fill-opacity="0.22"/></pattern><pattern id="wO" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.6" fill="#ffb74d" fill-opacity="0.2"/></pattern><pattern id="wO2" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.7" fill="#ffb74d" fill-opacity="0.55"/></pattern></defs></svg>
+    <div id="boardWrap">
+      <div id="board">
+        <div class="col" id="colL">
+<div style="position: absolute; left: 60px; top: 24px; width: 320px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">LLM: Olmo 3 7B</div>
+
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oL.in }}; transform: translateY({{ dyAll }}px)">
+<svg width="8" height="31" viewBox="0 0 8 31" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 120px; width: 8px; height: 31px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 27" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<div style="position: absolute; left: 60px; top: 56px; width: 320px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #8a8f9c">Task: spell it out, letter by letter</div>
+<div style="position: absolute; left: 120px; top: 80px; width: 200px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid #2a2d38; border-radius: 20px; background: #15161c; font-size: 15px">flowerbed</div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oL.split }}; transform: translateY({{ dyAll }}px)">
+<svg width="8" height="15" viewBox="0 0 8 15" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 196px; width: 8px; height: 15px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 11" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg width="8" height="23" viewBox="0 0 8 23" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 260px; width: 8px; height: 23px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 19" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<div style="position: absolute; left: 60px; top: 152px; width: 320px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #15161c; border: 1px solid #2a2d38; border-radius: 10px; font-weight: 700">Tokeniser</div>
+<div style="position: absolute; left: 60px; top: 216px; width: 320px; height: 32px; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--mono); font-size: 13px"><span style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d">flower</span><span style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d">bed</span></div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oL.emb }}; transform: translateY({{ dyAll }}px)">
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 284px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#2a2218" stroke="#8a6a3a"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wO)"/><circle class="f o" cx="42" cy="6" r="1.8" style="animation-duration: 6.2s; animation-delay: -1.0s"/><circle class="f o" cx="66" cy="30" r="1.8" style="animation-duration: 8.1s; animation-delay: -4.2s"/><circle class="f o" cx="30" cy="18" r="1.8" style="animation-duration: 7.3s; animation-delay: -2.6s"/><circle class="f o" cx="246" cy="18" r="1.8" style="animation-duration: 5.6s; animation-delay: -3.3s"/><circle class="f o" cx="282" cy="6" r="1.8" style="animation-duration: 8.7s; animation-delay: -0.5s"/><circle class="f o" cx="270" cy="30" r="1.8" style="animation-duration: 6.8s; animation-delay: -5.1s"/></svg>
+<div style="position: absolute; left: 130px; top: 292px; width: 180px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Embedding layer</div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ aL }}; transform: translateY({{ dyAll }}px)">
+<svg width="8" height="31" viewBox="0 0 8 31" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 324px; width: 8px; height: 31px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 27" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ vecO }}; transform: translateY({{ dyAll }}px)">
+<div style="position: absolute; left: 140px; top: 340px; width: 160px; height: 40px; display: flex; justify-content: center; gap: 6px"><span style="width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; overflow: hidden"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="width: 40px; height: 40px; fill: none; stroke-linecap: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#ffb74d" stroke="none" style="stroke: none; fill: #ffb74d"/></marker></defs><path d="M 32 8 L 10 27" stroke="#ffb74d" stroke-width="2" marker-end="url(#dc-arrow-head-filled-5)"></path></svg></span><span style="width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; overflow: hidden"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="width: 40px; height: 40px; fill: none; stroke-linecap: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#ffb74d" stroke="none" style="stroke: none; fill: #ffb74d"/></marker></defs><path d="M 30 7 L 14 31" stroke="#ffb74d" stroke-width="2" marker-end="url(#dc-arrow-head-filled-6)"></path></svg></span></div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ aOutL }}; transform: translateY({{ dyTf }}px)">
+<svg width="8" height="31" viewBox="0 0 8 31" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 620px; width: 8px; height: 31px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 27" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oL.tf }}; transform: translateY({{ dyTf }}px)">
+<div style="position: absolute; left: 44px; top: 396px; width: 352px; height: 224px; box-sizing: border-box; background: #15161c; border: 1px solid #2a2d38; border-radius: 10px"></div>
+<svg data-t-class="{{ tfL }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.6s; position: absolute; left: 60px; top: 564px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="42" cy="30" r="1.8" style="animation-duration: 6.2s; animation-delay: -1.0s"/><circle class="f" cx="234" cy="30" r="1.8" style="animation-duration: 8.1s; animation-delay: -4.2s"/><circle class="f" cx="282" cy="30" r="1.8" style="animation-duration: 7.3s; animation-delay: -2.6s"/></svg>
+<svg data-t-class="{{ tfL }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.5s; position: absolute; left: 60px; top: 544px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="18" cy="30" r="1.8" style="animation-duration: 7.1s; animation-delay: -4.4s"/><circle class="f" cx="186" cy="30" r="1.8" style="animation-duration: 8.9s; animation-delay: -0.8s"/><circle class="f" cx="258" cy="30" r="1.8" style="animation-duration: 6.2s; animation-delay: -1.0s"/></svg>
+<svg data-t-class="{{ tfL }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.4s; position: absolute; left: 60px; top: 524px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="126" cy="30" r="1.8" style="animation-duration: 8.4s; animation-delay: -5.6s"/><circle class="f" cx="222" cy="30" r="1.8" style="animation-duration: 5.9s; animation-delay: -2.1s"/></svg>
+<svg data-t-class="{{ tfL }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.3s; position: absolute; left: 60px; top: 504px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="54" cy="30" r="1.8" style="animation-duration: 7.7s; animation-delay: -3.0s"/><circle class="f" cx="162" cy="30" r="1.8" style="animation-duration: 6.0s; animation-delay: -1.2s"/><circle class="f" cx="282" cy="30" r="1.8" style="animation-duration: 8.4s; animation-delay: -5.6s"/></svg>
+<svg data-t-class="{{ tfL }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.2s; position: absolute; left: 60px; top: 484px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="102" cy="30" r="1.8" style="animation-duration: 8.7s; animation-delay: -0.5s"/><circle class="f" cx="246" cy="30" r="1.8" style="animation-duration: 6.8s; animation-delay: -5.1s"/></svg>
+<svg data-t-class="{{ tfL }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.1s; position: absolute; left: 60px; top: 464px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="30" cy="30" r="1.8" style="animation-duration: 7.3s; animation-delay: -2.6s"/><circle class="f" cx="198" cy="30" r="1.8" style="animation-duration: 5.6s; animation-delay: -3.3s"/><circle class="f" cx="270" cy="30" r="1.8" style="animation-duration: 8.7s; animation-delay: -0.5s"/></svg>
+<svg data-t-class="{{ tfL }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.0s; position: absolute; left: 60px; top: 444px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="42" cy="18" r="1.8" style="animation-duration: 6.2s; animation-delay: -1.0s"/><circle class="f" cx="78" cy="30" r="1.8" style="animation-duration: 8.1s; animation-delay: -4.2s"/><circle class="f" cx="234" cy="6" r="1.8" style="animation-duration: 7.3s; animation-delay: -2.6s"/><circle class="f" cx="270" cy="18" r="1.8" style="animation-duration: 5.6s; animation-delay: -3.3s"/><circle class="f" cx="222" cy="30" r="1.8" style="animation-duration: 8.7s; animation-delay: -0.5s"/></svg>
+<div style="position: absolute; left: 76px; top: 408px; width: 288px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Transformer</div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oL.out }}; transform: translateY({{ dyOut }}px)">
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 692px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#2a2218" stroke="#8a6a3a"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wO)"/><circle class="f o" cx="54" cy="18" r="1.8" style="animation-duration: 7.7s; animation-delay: -3.0s"/><circle class="f o" cx="18" cy="30" r="1.8" style="animation-duration: 6.0s; animation-delay: -1.2s"/><circle class="f o" cx="90" cy="6" r="1.8" style="animation-duration: 8.4s; animation-delay: -5.6s"/><circle class="f o" cx="234" cy="30" r="1.8" style="animation-duration: 5.9s; animation-delay: -2.1s"/><circle class="f o" cx="294" cy="18" r="1.8" style="animation-duration: 7.1s; animation-delay: -4.4s"/><circle class="f o" cx="258" cy="6" r="1.8" style="animation-duration: 8.9s; animation-delay: -0.8s"/></svg>
+<div style="position: absolute; left: 130px; top: 700px; width: 180px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Output layer</div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ outVecO }}; transform: translateY({{ dyTf }}px)">
+<div style="position: absolute; left: 140px; top: 636px; width: 160px; height: 40px; display: flex; justify-content: center; gap: 6px"><span style="width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; overflow: hidden; opacity: 0.45"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="width: 40px; height: 40px; fill: none; stroke-linecap: round"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#ffb74d" stroke="none" style="stroke: none; fill: #ffb74d"/></marker></defs><path d="M 10 31 L 30 12" stroke="#ffb74d" stroke-width="2" marker-end="url(#dc-arrow-head-filled-8)"></path></svg></span><span style="width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #ffb74d; border-radius: 6px; background: #2a2218; overflow: hidden"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="width: 40px; height: 40px; fill: none; stroke-linecap: round"><defs><marker id="dc-arrow-head-filled-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#ffb74d" stroke="none" style="stroke: none; fill: #ffb74d"/></marker></defs><path d="M 26 6 L 15 32" stroke="#ffb74d" stroke-width="2" marker-end="url(#dc-arrow-head-filled-9)"></path></svg></span></div>
+<svg width="8" height="15" viewBox="0 0 8 15" preserveAspectRatio="none" style="position: absolute; left: 239px; top: 676px; width: 8px; height: 15px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-10" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 11" marker-end="url(#dc-arrow-head-filled-10)"></path></svg>
+</div>
+<div data-t-class="{{ accCls }}" data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ accO }}; transform: translateY({{ dyOut }}px)">
+<div style="position: absolute; left: 20px; top: 748px; width: 400px; height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--mono); font-size: 13px"><span class="o" style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d; padding: 4px 5px; animation-delay: 0.9s">_f</span><span class="o" style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d; padding: 4px 5px; animation-delay: 2.5s">_l</span><span class="o" style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d; padding: 4px 5px; animation-delay: 4.1s">_o</span><span class="o" style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d; padding: 4px 5px; animation-delay: 5.7s">_r</span><span class="o" style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d; padding: 4px 5px; animation-delay: 7.3s">_e</span><span class="o" style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d; padding: 4px 5px; animation-delay: 8.9s">_b</span><span class="o" style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d; padding: 4px 5px; animation-delay: 10.5s">_e</span><span class="o" style="padding: 4px 8px; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; color: #ffb74d; padding: 4px 5px; animation-delay: 12.1s">_d</span><span class="o" style="padding: 4px 8px; border: 1px dashed #3a3d4a; border-radius: 6px; color: #8a8f9c; animation-delay: 13.7s">end</span></div>
+</div>
+        </div>
+        <div class="col" id="colR">
+<div data-t-style="position: absolute; left: 60px; top: 24px; width: 320px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; transition: color 0.5s; color: {{ headRColor }}"><span data-text="headRText"></span></div>
+
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ outVecO }}; transform: translateY({{ dyTf }}px)">
+<div style="position: absolute; left: 140px; top: 636px; width: 160px; height: 40px; display: flex; justify-content: center; gap: 6px"><span style="width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; overflow: hidden; opacity: 0.45"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="width: 40px; height: 40px; fill: none; stroke-linecap: round"><defs><marker id="dc-arrow-head-filled-11" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a6a3a" stroke="none" style="stroke: none; fill: #8a6a3a"/></marker></defs><path d="M 10 31 L 30 12" stroke="#8a6a3a" stroke-width="1" marker-end="url(#dc-arrow-head-filled-11)"></path><defs><marker id="dc-arrow-head-filled-13" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#ffb74d" stroke="none" style="stroke: none; fill: #ffb74d"/></marker></defs><path d="M 10 31 L 35.3 20.0" stroke="#ffb74d" stroke-width="2" marker-end="url(#dc-arrow-head-filled-13)"></path><defs><marker id="dc-arrow-head-filled-12" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#66bb6a" stroke="none" style="stroke: none; fill: #66bb6a"/></marker></defs><path d="M 30 12 L 35.3 20.0" stroke="#66bb6a" stroke-width="1.5" marker-end="url(#dc-arrow-head-filled-12)"></path></svg></span><span style="width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #ffb74d; border-radius: 6px; background: #2a2218; overflow: hidden"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="width: 40px; height: 40px; fill: none; stroke-linecap: round"><defs><marker id="dc-arrow-head-filled-14" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a6a3a" stroke="none" style="stroke: none; fill: #8a6a3a"/></marker></defs><path d="M 26 6 L 15 32" stroke="#8a6a3a" stroke-width="1" marker-end="url(#dc-arrow-head-filled-14)"></path><defs><marker id="dc-arrow-head-filled-16" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#ffb74d" stroke="none" style="stroke: none; fill: #ffb74d"/></marker></defs><path d="M 26 6 L 23.1 34.1" stroke="#ffb74d" stroke-width="2" marker-end="url(#dc-arrow-head-filled-16)"></path><defs><marker id="dc-arrow-head-filled-15" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#66bb6a" stroke="none" style="stroke: none; fill: #66bb6a"/></marker></defs><path d="M 15 32 L 23.1 34.1" stroke="#66bb6a" stroke-width="1.5" marker-end="url(#dc-arrow-head-filled-15)"></path></svg></span></div>
+<svg width="8" height="15" viewBox="0 0 8 15" preserveAspectRatio="none" style="position: absolute; left: 239px; top: 676px; width: 8px; height: 15px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-17" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 11" marker-end="url(#dc-arrow-head-filled-17)"></path></svg>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oR.in }}; transform: translateY({{ dyAll }}px)">
+<svg width="8" height="91" viewBox="0 0 8 91" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 120px; width: 8px; height: 91px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-18" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 87" marker-end="url(#dc-arrow-head-filled-18)"></path></svg>
+<div style="position: absolute; left: 60px; top: 56px; width: 320px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #8a8f9c">Task: spell it out, letter by letter</div>
+<div style="position: absolute; left: 120px; top: 80px; width: 200px; height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid #2a2d38; border-radius: 20px; background: #15161c; font-size: 15px">flowerbed</div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oR.split }}; transform: translateY({{ dyAll }}px)">
+<svg width="8" height="23" viewBox="0 0 8 23" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 260px; width: 8px; height: 23px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-19" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 19" marker-end="url(#dc-arrow-head-filled-19)"></path></svg>
+<div style="position: absolute; left: 20px; top: 212px; width: 400px; height: 40px; display: flex; justify-content: center; gap: 2px; font-family: var(--mono)"><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">f</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">66</span></span><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">l</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">6C</span></span><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">o</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">6F</span></span><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">w</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">77</span></span><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">e</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">65</span></span><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">r</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">72</span></span><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">b</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">62</span></span><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">e</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">65</span></span><span style="width: 20px; height: 40px; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 5px; background: #172a1b; color: #66bb6a"><span style="font-size: 14px; line-height: 18px">d</span><span style="font-size: 8px; line-height: 10px; color: #8a8f9c">64</span></span></div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ aOutR }}; transform: translateY({{ dyTf }}px)">
+<svg width="8" height="31" viewBox="0 0 8 31" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 620px; width: 8px; height: 31px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-20" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 27" marker-end="url(#dc-arrow-head-filled-20)"></path></svg>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oR.tf }}; transform: translateY({{ dyTf }}px)">
+<div style="position: absolute; left: 44px; top: 396px; width: 352px; height: 224px; box-sizing: border-box; background: #15161c; border: 1px solid #2a2d38; border-radius: 10px"></div>
+<svg data-t-class="{{ tfR }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.6s; position: absolute; left: 60px; top: 564px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="42" cy="30" r="1.8" style="animation-duration: 6.8s; animation-delay: -5.1s"/><circle class="f g" cx="234" cy="30" r="1.8" style="animation-duration: 7.7s; animation-delay: -3.0s"/><circle class="f" cx="282" cy="30" r="1.8" style="animation-duration: 6.0s; animation-delay: -1.2s"/></svg>
+<svg data-t-class="{{ tfR }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.5s; position: absolute; left: 60px; top: 544px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="18" cy="30" r="1.8" style="animation-duration: 5.6s; animation-delay: -3.3s"/><circle class="f g" cx="186" cy="30" r="1.8" style="animation-duration: 8.7s; animation-delay: -0.5s"/><circle class="f" cx="258" cy="30" r="1.8" style="animation-duration: 6.8s; animation-delay: -5.1s"/></svg>
+<svg data-t-class="{{ tfR }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.4s; position: absolute; left: 60px; top: 524px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="126" cy="30" r="1.8" style="animation-duration: 8.1s; animation-delay: -4.2s"/><circle class="f g" cx="222" cy="30" r="1.8" style="animation-duration: 7.3s; animation-delay: -2.6s"/></svg>
+<svg data-t-class="{{ tfR }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.3s; position: absolute; left: 60px; top: 504px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="54" cy="30" r="1.8" style="animation-duration: 8.9s; animation-delay: -0.8s"/><circle class="f g" cx="162" cy="30" r="1.8" style="animation-duration: 6.2s; animation-delay: -1.0s"/><circle class="f" cx="282" cy="30" r="1.8" style="animation-duration: 8.1s; animation-delay: -4.2s"/></svg>
+<svg data-t-class="{{ tfR }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.2s; position: absolute; left: 60px; top: 484px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="102" cy="30" r="1.8" style="animation-duration: 5.9s; animation-delay: -2.1s"/><circle class="f g" cx="246" cy="30" r="1.8" style="animation-duration: 7.1s; animation-delay: -4.4s"/></svg>
+<svg data-t-class="{{ tfR }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.1s; position: absolute; left: 60px; top: 464px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="30" cy="30" r="1.8" style="animation-duration: 6.0s; animation-delay: -1.2s"/><circle class="f g" cx="198" cy="30" r="1.8" style="animation-duration: 8.4s; animation-delay: -5.6s"/><circle class="f" cx="270" cy="30" r="1.8" style="animation-duration: 5.9s; animation-delay: -2.1s"/></svg>
+<svg data-t-class="{{ tfR }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="--d: 0.0s; position: absolute; left: 60px; top: 444px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#17253a" stroke="#3d6a9e"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wB)"/><circle class="f" cx="42" cy="18" r="1.8" style="animation-duration: 6.8s; animation-delay: -5.1s"/><circle class="f g" cx="78" cy="30" r="1.8" style="animation-duration: 7.7s; animation-delay: -3.0s"/><circle class="f" cx="234" cy="6" r="1.8" style="animation-duration: 6.0s; animation-delay: -1.2s"/><circle class="f" cx="270" cy="18" r="1.8" style="animation-duration: 8.4s; animation-delay: -5.6s"/><circle class="f" cx="222" cy="30" r="1.8" style="animation-duration: 5.9s; animation-delay: -2.1s"/></svg>
+<div style="position: absolute; left: 76px; top: 408px; width: 288px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Transformer</div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ aR }}; transform: translateY({{ dyAll }}px)">
+<svg width="8" height="31" viewBox="0 0 8 31" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 324px; width: 8px; height: 31px; overflow: visible; fill: none; stroke: #8a8f9c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-21" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8f9c" stroke="none" style="stroke: none; fill: #8a8f9c; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 27" marker-end="url(#dc-arrow-head-filled-21)"></path></svg>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ slotO }}; transform: translateY({{ dyAll }}px)">
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 284px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="none" stroke="#3a3d4a" stroke-dasharray="5 5"/></svg>
+<div style="position: absolute; left: 130px; top: 292px; width: 180px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #5a5f6c">Local encoder</div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ slotO }}; transform: translateY({{ dyOut }}px)">
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 692px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="none" stroke="#3a3d4a" stroke-dasharray="5 5"/></svg>
+<div style="position: absolute; left: 130px; top: 700px; width: 180px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #5a5f6c">Local decoder</div>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 1.2s ease 0.3s, transform 0.6s; opacity: {{ greyO }}; transform: translateY({{ dyTf }}px)">
+<div style="position: absolute; left: 44px; top: 396px; width: 352px; height: 224px; box-sizing: border-box; background: #15161c; border: 1px solid #2a2d38; border-radius: 10px"></div>
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 564px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#1a1b22" stroke="#2a2d38"/></svg>
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 544px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#1a1b22" stroke="#2a2d38"/></svg>
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 524px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#1a1b22" stroke="#2a2d38"/></svg>
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 504px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#1a1b22" stroke="#2a2d38"/></svg>
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 484px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#1a1b22" stroke="#2a2d38"/></svg>
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 464px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#1a1b22" stroke="#2a2d38"/></svg>
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 444px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#1a1b22" stroke="#2a2d38"/></svg>
+<div style="position: absolute; left: 76px; top: 408px; width: 288px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #5a5f6c">Transformer</div>
+</div>
+<div data-t-class="{{ lockCls }}" data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ lockO }}; transform: translateY({{ dyTf }}px)">
+<div style="position: absolute; left: 44px; top: 396px; width: 352px; height: 224px; box-sizing: border-box; border-radius: 10px; background: rgba(138,143,156,0.18)"></div>
+<svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true" style="position: absolute; left: 362px; top: 406px; width: 20px; height: 22px; fill: none; stroke: #c0c4d0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><rect x="3" y="10" width="14" height="10" rx="2"></rect><path d="M 6 10 V 7 a 4 4 0 0 1 8 0 V 10"></path></svg>
+</div>
+<div data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ vecO }}; transform: translateY({{ dyAll }}px)">
+<div style="position: absolute; left: 140px; top: 340px; width: 160px; height: 40px; display: flex; justify-content: center; gap: 6px"><span style="width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; overflow: hidden"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="width: 40px; height: 40px; fill: none; stroke-linecap: round"><defs><marker id="dc-arrow-head-filled-22" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a6a3a" stroke="none" style="stroke: none; fill: #8a6a3a"/></marker></defs><path d="M 32 8 L 10 27" stroke="#8a6a3a" stroke-width="1" marker-end="url(#dc-arrow-head-filled-22)"></path><defs><marker id="dc-arrow-head-filled-24" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#ffb74d" stroke="none" style="stroke: none; fill: #ffb74d"/></marker></defs><path d="M 32 8 L 4.8 18.3" stroke="#ffb74d" stroke-width="2" marker-end="url(#dc-arrow-head-filled-24)"></path><defs><marker id="dc-arrow-head-filled-23" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#66bb6a" stroke="none" style="stroke: none; fill: #66bb6a"/></marker></defs><path d="M 10 27 L 4.8 18.3" stroke="#66bb6a" stroke-width="1.5" marker-end="url(#dc-arrow-head-filled-23)"></path></svg></span><span style="width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; border: 1px solid #8a6a3a; border-radius: 6px; background: #2a2218; overflow: hidden"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="width: 40px; height: 40px; fill: none; stroke-linecap: round"><defs><marker id="dc-arrow-head-filled-25" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a6a3a" stroke="none" style="stroke: none; fill: #8a6a3a"/></marker></defs><path d="M 30 7 L 14 31" stroke="#8a6a3a" stroke-width="1" marker-end="url(#dc-arrow-head-filled-25)"></path><defs><marker id="dc-arrow-head-filled-27" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#ffb74d" stroke="none" style="stroke: none; fill: #ffb74d"/></marker></defs><path d="M 30 7 L 22.2 34.8" stroke="#ffb74d" stroke-width="2" marker-end="url(#dc-arrow-head-filled-27)"></path><defs><marker id="dc-arrow-head-filled-26" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#66bb6a" stroke="none" style="stroke: none; fill: #66bb6a"/></marker></defs><path d="M 14 31 L 22.2 34.8" stroke="#66bb6a" stroke-width="1.5" marker-end="url(#dc-arrow-head-filled-26)"></path></svg></span></div>
+</div>
+<div data-t-class="{{ seqB }}" data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oR.enc }}; transform: translateY({{ dyEnc }}px)">
+<div data-t-style="position: absolute; left: 124px; top: 255px; width: 126px; height: 3px; border-radius: 2px; background: #66bb6a; transition: opacity 0.4s; opacity: {{ barsO }}"></div>
+<div data-t-style="position: absolute; left: 256px; top: 255px; width: 60px; height: 3px; border-radius: 2px; background: #66bb6a; transition: opacity 0.4s; opacity: {{ barsO }}"></div>
+<svg data-t-class="{{ newCls }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 284px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="#172a1b" stroke="#3f7a47"/><polygon points="32,0 320,0 288,40 0,40" fill="url(#wG)"/><circle class="f g" cx="42" cy="6" r="1.8" style="animation-duration: 5.6s; animation-delay: -3.3s"/><circle class="f g" cx="66" cy="30" r="1.8" style="animation-duration: 8.7s; animation-delay: -0.5s"/><circle class="f g" cx="30" cy="18" r="1.8" style="animation-duration: 6.8s; animation-delay: -5.1s"/><circle class="f g" cx="246" cy="18" r="1.8" style="animation-duration: 7.7s; animation-delay: -3.0s"/><circle class="f g" cx="282" cy="6" r="1.8" style="animation-duration: 6.0s; animation-delay: -1.2s"/><circle class="f g" cx="270" cy="30" r="1.8" style="animation-duration: 8.4s; animation-delay: -5.6s"/></svg>
+<svg width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 284px; width: 320px; height: 40px; overflow: visible"><polygon points="32,0 320,0 288,40 0,40" fill="url(#wO2)"/></svg>
+<div style="position: absolute; left: 130px; top: 292px; width: 180px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Local encoder</div>
+</div>
+<div data-t-class="{{ seqB }}" data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ oR.dec }}; transform: translateY({{ dyDec }}px)">
+<svg data-t-class="{{ decCls }}" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true" style="position: absolute; left: 60px; top: 692px; width: 320px; height: 40px; overflow: visible"><polygon class="dp4" points="13,24 320,24 307,40 0,40" fill="#172a1b" stroke="#3f7a47"/><polygon class="dp3" points="13,16 320,16 307,32 0,32" fill="#172a1b" stroke="#3f7a47"/><polygon class="dp2" points="13,8 320,8 307,24 0,24" fill="#172a1b" stroke="#3f7a47"/><polygon class="dp1" points="13,0 320,0 307,16 0,16" fill="#172a1b" stroke="#3f7a47"/><polygon points="13,0 320,0 307,16 0,16" fill="url(#wG)"/><circle class="f g" cx="40" cy="6" r="1.8" style="animation-duration: 5.9s; animation-delay: -2.1s"/><circle class="f g" cx="250" cy="8" r="1.8" style="animation-duration: 7.1s; animation-delay: -4.4s"/><circle class="f g" cx="150" cy="10" r="1.8" style="animation-duration: 8.9s; animation-delay: -0.8s"/></svg>
+<div style="position: absolute; left: 130px; top: 700px; width: 180px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Local decoder</div>
+</div>
+<div data-t-class="{{ accCls }}" data-t-style="position: absolute; left: 0px; top: 0px; width: 440px; height: 800px; pointer-events: none; transition: opacity 0.5s, transform 0.6s; opacity: {{ accO }}; transform: translateY({{ dyOut }}px)">
+<div style="position: absolute; left: 0px; top: 748px; width: 440px; height: 28px; display: flex; align-items: center; justify-content: center; gap: 2px; font-family: var(--mono); font-size: 13px"><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 0.9s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 1.15s">f</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 1.3s"></span><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 2.5s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 2.75s">l</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 2.9s"></span><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 4.1s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 4.35s">o</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 4.5s"></span><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 5.7s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 5.95s">w</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 6.1s"></span><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 7.3s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 7.55s">e</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 7.7s"></span><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 8.9s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 9.15s">r</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 9.3s"></span><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 10.5s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 10.75s">b</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 10.9s"></span><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 12.1s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 12.35s">e</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 12.5s"></span><span class="o" style="width: 8px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 13.7s">&nbsp;</span><span class="o" style="width: 16px; height: 26px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f7a47; border-radius: 4px; background: #172a1b; color: #66bb6a; animation-delay: 13.95s">d</span><span class="o" style="width: 2px; height: 20px; margin: 0 3px; border-radius: 1px; background: #66bb6a; animation-delay: 14.1s"></span><span class="o" style="padding: 4px 8px; border: 1px dashed #3a3d4a; border-radius: 6px; color: #8a8f9c; animation-delay: 15.3s">end</span></div>
+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- visual B: the flowerbed slip -->
+  <div id="vizB" class="viz hidden">
+    <div id="slip">
+      <p class="prompt"><b>Prompt:</b> Spell "<span class="w">flowerbed</span>" backwards.</p>
+      <div class="answers" role="table" aria-label="Likely answers from a regular model and a byte model">
+        <div class="row head" role="row">
+          <div class="label" role="columnheader">Model</div>
+          <div class="text" role="columnheader">Likely answer</div>
+        </div>
+        <div class="row" role="row">
+          <div class="label" role="rowheader">Regular</div>
+          <p class="text" role="cell"><span class="slip"><span class="w">"debrewolf"</span> <svg class="mark" role="img" aria-label="cross mark" viewBox="0 0 20 20"><path d="M4 4L16 16M16 4L4 16" stroke="#ef5350" stroke-width="4" stroke-linecap="round"/></svg></span> This is typical: it gets the chunks roughly right but scrambles the letters inside them.</p>
+        </div>
+        <div class="row" role="row">
+          <div class="label" role="rowheader">Byte</div>
+          <p class="text" role="cell"><span class="w">"debrewolf"</span>... <span class="fix">sorry, let me get this right:</span> <span class="w">f-l-o-w-e-r-b-e-d</span> reversed is <span class="w">"debrewolf"</span>. That's correct.</p>
+        </div>
+      </div>
+      <p class="after">That self-correction is a good demonstration of the real problem: I'm a token model too, and I had to check letter by letter. A more realistic failure for the regular model would be <span class="w">"debwolfre"</span> or <span class="w">"deb rewolf"</span>: right pieces, wrong order inside a token. The byte model is far more likely to give the clean <span class="w">"debrewolf"</span> <svg class="mark" role="img" aria-label="check mark" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#66bb6a"/><path d="M5.5 10.5L8.8 13.6L14.8 6.6" fill="none" stroke="#0a0a0f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>.</p>
+    </div>
+  </div>
+
+  </div>
+  </div>
+</div>
+
+<script>
+/* ===================================================================
+   BOARD ENGINE (visual A)
+   The board markup carries {{ }} bindings in data-t-style / data-t-class
+   attributes, as in the source visual. renderVals() computes every bound
+   value for the current step and render() writes the ones that changed.
+   =================================================================== */
+var board = (function(){
+'use strict';
+
+function get(v, path){ return path.split('.').reduce(function(o, k){ return o == null ? o : o[k]; }, v); }
+function fill(tpl, v){ return tpl.replace(/\{\{\s*([\w.]+)\s*\}\}/g, function(m, p){ var x = get(v, p); return x == null ? '' : x; }); }
+
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var boardEl = document.getElementById('board');
+var state = { step: 0, lockOn: false, trainOn: false, settled: false, trainOn2: false, accDone: false };
+var timers = [];
+var queued = false;
+
+function setState(p){
+  for (var k in p) state[k] = p[k];
+  if (!queued){ queued = true; requestAnimationFrame(function(){ queued = false; render(); }); }
+}
+function clearTimers(){ timers.forEach(function(t){ clearTimeout(t); }); timers = []; }
+function later(ms, patch){ timers.push(setTimeout(function(){ setState(patch); }, ms)); }
+
+/* Each training stage plays as a short sequence: the lock goes on, the new
+   parts appear and train, then settle. Stage 2 takes the lock off. Entering
+   a step any way but forwards shows its settled state straight away */
+function goTo(n, animate){
+  clearTimers();
+  var instant = !animate || reduced;
+  boardEl.classList.toggle('instant', instant);
+  if (instant){
+    setState({ step: n, lockOn: n === 1, trainOn: false, settled: true, trainOn2: false, accDone: true });
+    return;
+  }
+  setState({ step: n, lockOn: false, trainOn: false, settled: false, trainOn2: false, accDone: false });
+  if (n === 1){
+    later(1500, { lockOn: true });
+    later(3000, { trainOn: true });
+    later(6000, { trainOn: false });
+    later(6600, { settled: true });
+  }
+  if (n === 2){
+    later(1200, { trainOn2: true });
+    later(4200, { trainOn2: false });
+  }
+  /* the byte-by-byte output is a 15s CSS sequence; a timer pins its end
+     state so the finished output never depends on the animation clock */
+  if (n === 6){
+    later(15800, { accDone: true });
+  }
+}
+
+function renderVals(){
+  var st = state, s = st.step;
+  var D = 0.22;
+  var old = s === 1 && !st.settled ? 1 : 0;
+  var L = [[0,0,1,1,1],[0,0,1,1,1],[0,0,1,1,1],[1,1,D,D,D],[D,D,1,D,D],[D,D,D,1,D],[D,D,0.6,0.8,1]];
+  var R = [[0,0,0,1,1,1,0],[0,0,1,old,1,old,1],[0,0,1,0,1,0,1],[1,1,D,0,D,0,D],[D,0.5,1,0,D,0,D],[D,D,D,0,1,0,D],[D,D,0.6,0,0.8,0,1]];
+  var l = L[s], r = R[s];
+  /* before the input appears the whole board sits higher */
+  var dyAll = s <= 2 ? -144 : 0;
+  /* gaps open only when vectors are shown in them: after the embedding from
+     step 5, before the output in step 7 */
+  var gapE = s >= 4 ? 0 : -40;
+  var gapO = s === 6 ? 0 : -40;
+  var newCls = s === 1 && st.trainOn ? 'train big' : (s === 2 && st.trainOn2 ? 'train' : '');
+  var tfBase = s === 5 ? 'swf' : (s === 6 ? 'sw' : '');
+  return {
+    oL: { in: l[0], split: l[1], emb: l[2], tf: l[3], out: l[4] },
+    oR: { in: r[0], split: r[1], enc: r[2], embOld: r[3], tf: r[4], outOld: r[5], dec: r[6] },
+    headRText: s === 0 ? 'Byte-level LLM: untrained' : 'Byte-level LLM: Bolmo 7B',
+    headRColor: s === 0 ? '#5a5f6c' : '#e8e8ee',
+    greyO: s === 0 ? 1 : 0,
+    slotO: s === 0 ? 1 : 0,
+    lockO: s === 1 && st.lockOn ? 1 : 0,
+    lockCls: s === 2 ? 'unlock' : '',
+    aL: s < 4 ? l[2] : 0,
+    aR: s < 4 ? Math.max(r[2], r[3]) : 0,
+    aOutL: s === 6 ? 0 : l[3],
+    aOutR: s === 6 ? 0 : r[4],
+    vecO: s === 4 ? 1 : (s > 4 ? 0.3 : 0),
+    outVecO: s === 6 ? 1 : 0,
+    accO: s === 6 ? 1 : 0,
+    accCls: s === 6 ? (st.accDone ? 'acc done' : 'acc') : '',
+    dyAll: dyAll,
+    dyTf: dyAll + gapE,
+    dyOut: dyAll + gapE + gapO,
+    dyEnc: dyAll,
+    dyDec: dyAll + gapE + gapO,
+    /* once stage 1 has settled the fade-in has done its job; dropping the
+       class leaves the group at its bound opacity */
+    seqB: s === 1 && !st.settled ? 'seqB' : '',
+    barsO: s === 4 ? 1 : 0,
+    newCls: newCls,
+    decCls: s === 6 ? 'dfl' : newCls,
+    tfL: tfBase,
+    tfR: s === 2 && st.trainOn2 ? 'train' : tfBase
+  };
+}
+
+var bound = [], last = new WeakMap();
+boardEl.querySelectorAll('*').forEach(function(el){
+  var b = { el: el, attrs: [] };
+  for (var i = 0; i < el.attributes.length; i++){
+    var a = el.attributes[i];
+    if (a.name.indexOf('data-t-') === 0) b.attrs.push([a.name.slice(7), a.value]);
+  }
+  if (el.dataset.text) b.text = el.dataset.text;
+  if (b.attrs.length || b.text) bound.push(b);
+});
+
+function render(){
+  var vals = renderVals();
+  bound.forEach(function(b){
+    var seen = last.get(b.el) || {};
+    b.attrs.forEach(function(pair){
+      var v = fill(pair[1], vals);
+      if (seen[pair[0]] !== v){ b.el.setAttribute(pair[0], v); seen[pair[0]] = v; }
+    });
+    if (b.text){ var t = String(get(vals, b.text)); if (seen.text !== t){ b.el.textContent = t; seen.text = t; } }
+    last.set(b.el, seen);
+  });
+}
+
+render();
+return { goTo: goTo };
+})();
+
+/* ===================================================================
+   LAYOUT: the panel, not the viewport, picks the layout and the scale
+   =================================================================== */
+var vizPanel = document.getElementById('viz-panel');
+var boardWrap = document.getElementById('boardWrap');
+var boardEl = document.getElementById('board');
+var COL_W = 440, COL_H = 800, GAP_WIDE = 40, GAP_STACK = 24;
+var STACK_BELOW = 600, PAD_X = 40, PAD_Y = 48;
+
+function relayout(){
+  var w = vizPanel.clientWidth, h = vizPanel.clientHeight;
+  var stacked = w < STACK_BELOW;
+  vizPanel.classList.toggle('stacked', stacked);
+  var bw = stacked ? COL_W : COL_W * 2 + GAP_WIDE;
+  var bh = stacked ? COL_H * 2 + GAP_STACK : COL_H;
+  /* side by side the board must fit both ways with no scrolling; stacked it
+     fills the width and the panel scrolls */
+  var k = stacked ? (w - 32) / bw : Math.min((w - PAD_X) / bw, (h - PAD_Y) / bh);
+  k = Math.max(0.2, k);
+  boardEl.style.transform = 'scale(' + k.toFixed(4) + ')';
+  boardWrap.style.width = Math.round(bw * k) + 'px';
+  boardWrap.style.height = Math.round(bh * k) + 'px';
+}
+if (window.ResizeObserver){
+  new ResizeObserver(function(){ relayout(); }).observe(vizPanel);
+} else {
+  window.addEventListener('resize', relayout);
+}
+relayout();
+
+/* ===================================================================
+   STAGES: the author's prose from the article, one bullet per step
+   =================================================================== */
+var CROSS = '<svg class="mark" role="img" aria-label="cross mark" viewBox="0 0 20 20"><path d="M4 4L16 16M16 4L4 16" stroke="#ef5350" stroke-width="4" stroke-linecap="round"/></svg>';
+var CHECK = '<svg class="mark" role="img" aria-label="check mark" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#66bb6a"/><path d="M5.5 10.5L8.8 13.6L14.8 6.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+var STAGES = [
+  {
+    label: 'Stage 1 of 9',
+    title: 'Starting with an LLM',
+    body: `<p>We start with a regular LLM. The paper uses <strong>Olmo 3 7B</strong>, which has a regular LLM architecture.</p>`,
+  },
+  {
+    label: 'Stage 2 of 9',
+    title: 'Training (stage 1)',
+    body: `<p>Olmo's transformer weights are locked, and a new <strong>encoder</strong> and <strong>decoder</strong> are trained around them to behave like Olmo. The encoder turns bytes into <strong>'patches'</strong> that work like tokens; the decoder turns the output back into bytes.</p>`,
+  },
+  {
+    label: 'Stage 3 of 9',
+    title: 'Training (stage 2)',
+    body: `<p>The lock comes off and the encoder, transformer and decoder are all <strong>fine-tuned</strong> together. Both stages used under 1% of the data Olmo was originally trained on.</p>`,
+  },
+  {
+    label: 'Stage 4 of 9',
+    title: 'Tokens and bytes',
+    body: `<p>Olmo's tokeniser splits the text into <strong>tokens</strong>, from a vocabulary of about 100K. <strong>Bolmo</strong> uses the <strong>UTF-8 bytes</strong> directly, a vocabulary of just 256 values.</p>`,
+  },
+  {
+    label: 'Stage 5 of 9',
+    title: 'Embedding',
+    body: `<p>Olmo looks up one <strong>vector</strong> per token. Bolmo's encoder groups the bytes into patches, looking one byte ahead, and turns each patch into one vector. It is very similar to Olmo's, with a small adjustment that can carry extra nuance from the bytes.</p>`,
+  },
+  {
+    label: 'Stage 6 of 9',
+    title: 'Transformer',
+    body: `<p>Back to the regular <strong>transformer</strong>, with attention and feed-forward layers. The byte model's weights carry the small adjustments from fine-tuning.</p>`,
+  },
+  {
+    label: 'Stage 7 of 9',
+    title: 'Output',
+    body: `<p>Olmo's <strong>output layer</strong> picks the next token. Bolmo's decoder writes the patch out one byte at a time and decides where it ends, then the transformer runs again. Here Olmo drops the "w"; Bolmo spells it correctly.</p>`,
+  },
+  {
+    label: 'Stage 8 of 9',
+    title: 'Opus 5.5 vs "Flowerbed"',
+    body: `<p>So along the way, I was asking for examples of when a byte model would out-perform a regular LLM. To my surprise, and unbridled joy, while <strong>Claude</strong> was explaining, it made a mistake with the spelling of flowerbed real-time.</p>
+           <p>The mistake is in the first row: "debrewolf" is the <em>correct</em> reversal, but it is marked ${CROSS} as wrong.</p>`,
+  },
+  {
+    label: 'Stage 9 of 9',
+    title: 'Why frontier models still catch it',
+    body: `<p>Models are <strong>statistical constructs</strong>, given the training data when the words "spell backwards" and "flowerbed" are in the input, an output might be more likely to generate "debrewolf" than a <em>misspelled</em> version.</p>
+           <p>Frontier models have quite a few techniques they can use to catch issues like this:</p>
+           <ol>
+             <li><strong>Long, chatty answers give more opportunity for correction</strong> - each forward pass gives opportunity to catch mistakes, and attention to earlier output means everything already written steers what comes next.</li>
+             <li><strong>A repeated word with contradicting labels is an easy hook for attention</strong> - when Claude started the second row it was about to write "debrewolf" again, this time next to a ${CHECK} rather than a ${CROSS}.</li>
+             <li><strong>Reasoning is the structural solution</strong> - if the model uses reasoning then it'll generally pick up on the fact it needs to do character level processing and then check letter by letter, or use a tool.</li>
+             <li><strong>Spelling out words with clearer letter-markers</strong> - writing <code>f-l-o-w-e-r-b-e-d</code> can give clearer signals than the raw word <code>flowerbed</code>.</li>
+           </ol>
+           <p><strong>More chapters coming soon.</strong> For updates, check my <a href="https://dwmkerr.substack.com" target="_blank" style="color: #1565c0;">weekly digest on Substack</a>.</p>`,
+  },
+];
+
+/* Stages 1 to 7 are the board's seven steps; 8 and 9 switch to the slip */
+var vizA = document.getElementById('vizA');
+var vizB = document.getElementById('vizB');
+var slip = document.getElementById('slip');
+
+/* the hidden visual fades out in place, then leaves layout altogether so it
+   cannot extend the panel's scroll height behind the visible one */
+function setVisible(el, on){
+  clearTimeout(el._hideTimer);
+  if (on){
+    el.style.display = '';
+    void el.offsetWidth;
+    el.classList.remove('hidden');
+  } else {
+    el.classList.add('hidden');
+    el._hideTimer = setTimeout(function(){
+      if (el.classList.contains('hidden')) el.style.display = 'none';
+    }, 500);
+  }
+}
+
+function showVisual(stageIdx, forward){
+  if (stageIdx <= 6){
+    setVisible(vizB, false);
+    setVisible(vizA, true);
+    board.goTo(stageIdx, forward);
+  } else {
+    setVisible(vizA, false);
+    setVisible(vizB, true);
+    slip.classList.toggle('verdict', stageIdx === 8);
+  }
+}
+
+/* ===================================================================
+   STAGE MANAGEMENT
+   =================================================================== */
+
+var currentStage = 0;
+
+var narrativeContent = document.getElementById('narrative-content');
+var btnPrev = document.getElementById('btn-prev');
+var btnNext = document.getElementById('btn-next');
+var progressContainer = document.getElementById('progress');
+
+STAGES.forEach(function(_, i){
+  var dot = document.createElement('div');
+  dot.className = 'dot' + (i === 0 ? ' active' : '');
+  dot.addEventListener('click', function(){ goToStage(i); });
+  dot.style.cursor = 'pointer';
+  progressContainer.appendChild(dot);
+});
+
+function updateNarrative(stageIdx) {
+  var s = STAGES[stageIdx];
+  narrativeContent.classList.add('fading');
+  setTimeout(function(){
+    narrativeContent.innerHTML =
+      '<div class="stage-inner">' +
+      '<div class="stage-label">' + s.label + '</div>' +
+      '<h2 class="stage-title">' + s.title + '</h2>' +
+      '<div class="stage-body">' + s.body + '</div>' +
+      '</div>';
+    narrativeContent.scrollTop = 0;
+    narrativeContent.classList.remove('fading');
+  }, 300);
+}
+
+function updateProgress(stageIdx) {
+  var dots = progressContainer.querySelectorAll('.dot');
+  dots.forEach(function(d, i){
+    d.classList.remove('active', 'visited');
+    if (i === stageIdx) d.classList.add('active');
+    else if (i < stageIdx) d.classList.add('visited');
+  });
+}
+
+function updateButtons(stageIdx) {
+  btnPrev.disabled = stageIdx === 0;
+  if (stageIdx === STAGES.length - 1) {
+    btnNext.disabled = true;
+    btnNext.innerHTML = 'Coming Soon';
+  } else {
+    btnNext.disabled = false;
+    btnNext.innerHTML = 'Next <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
+  }
+}
+
+function goToStage(idx) {
+  if (idx < 0 || idx >= STAGES.length || idx === currentStage) return;
+  /* only a single step forwards plays a step's own sequence; jumps and
+     steps back land on the settled state */
+  var forward = idx === currentStage + 1;
+  currentStage = idx;
+  showVisual(idx, forward);
+  updateNarrative(idx);
+  updateProgress(idx);
+  updateButtons(idx);
+}
+
+// Initialize
+showVisual(0, false);
+updateNarrative(0);
+updateProgress(0);
+updateButtons(0);
+
+/* ===================================================================
+   EVENTS
+   =================================================================== */
+
+btnNext.addEventListener('click', function(){ goToStage(currentStage + 1); });
+btnPrev.addEventListener('click', function(){ goToStage(currentStage - 1); });
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'ArrowRight' || e.key === ' ') {
+    e.preventDefault();
+    goToStage(currentStage + 1);
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    goToStage(currentStage - 1);
+  }
+});
+</script>
+</body>
+</html>
