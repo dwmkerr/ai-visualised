@@ -11,8 +11,8 @@
   gtag('js', new Date());
   gtag('config', 'G-WFTE4NBDQ1');
 </script>
-<link rel="icon" type="image/png" href="../../favicon.png">
-<title>How context picks a meaning</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<title>Ch 02: How Context Picks a Meaning</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
@@ -123,20 +123,35 @@
     letter-spacing: 0.02em;
   }
 
-  .branding-section {
+  .site-nav {
+    display: flex;
+    gap: 0.9rem;
     font-size: 0.7rem;
     font-weight: 500;
-    color: #999;
     letter-spacing: 0.02em;
+    margin-top: 0.15rem;
   }
-
-  .branding-section a {
+  .site-nav a {
     color: #999;
     text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
   }
-
-  .branding-section a:hover { color: #666; }
-  .branding-section .current { color: #666; }
+  .site-nav a:hover { color: #666; }
+  .site-nav a.current { color: #666; border-bottom-color: #666; }
+  #source-link {
+    padding: 0 2.5rem 0.9rem;
+    font-size: 0.75rem;
+    color: #999;
+  }
+  #source-link a {
+    color: #888;
+    text-decoration: none;
+    border-bottom: 1px solid #ddd;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  #source-link a:hover { color: #444; border-bottom-color: #888; }
 
   .branding-links {
     display: flex;
@@ -336,6 +351,7 @@
   }
 
   @media (max-width: 800px) {
+    #source-link { padding: 0 1.5rem 0.6rem; }
     body { flex-direction: column; }
     #narrative-panel { width: 100%; height: 45vh; min-width: unset; }
     #viz-panel { height: 55vh; }
@@ -382,7 +398,7 @@
     </div>
     </div>
     <a href="https://github.com/dwmkerr/llms-visualised" target="_blank" rel="noopener" class="branding-title" style="text-decoration: none; color: inherit;">LLMs Visualised</a>
-    <div class="branding-section"><a href="../../index.html">Chapters</a> &middot; <span class="current">Explainers</span></div>
+    <nav class="site-nav"><a href="../index.html" class="current" aria-current="page">LLMs Visualised</a><a href="../decision-models/index.html">Decision Models</a><a href="../byte-models/index.html">Byte Models</a></nav>
   </div>
   <div id="narrative-content"></div>
   <div id="nav-bar">
@@ -534,10 +550,10 @@ var STAGES = [
     label: 'Stage 5 of 5',
     title: 'What the field is',
     from: 8, to: 8, hold: true,
-    body: '<p>The field behind the card is a slice of the <strong>word space</strong> the model knows: the same kind of space as the dimensions of meaning in <a href="../../index.html">Chapter 1</a>, flattened so it can be drawn. Words with similar meanings sit close together, which is why each lit region reads as a theme.</p>'+
+    body: '<p>The field behind the card is a slice of the <strong>word space</strong> the model knows: the same kind of space as the dimensions of meaning in <a href="../index.html">Chapter 1</a>, flattened so it can be drawn. Words with similar meanings sit close together, which is why each lit region reads as a theme.</p>'+
           '<p>A few things are simplified. Real models work on <strong>tokens</strong>, pieces of words, so the words here stand in for them. The arrow thicknesses and the brightness of each region are illustrative, not measured from a real model.</p>'+
           '<p>Want to look again? Hover any word in the sentence or the output to replay its step. The transport bar below the card steps through and plays.</p>'+
-          '<p><strong>More chapters coming soon.</strong> For updates, check my <a href="https://dwmkerr.substack.com" target="_blank" style="color: #1565c0;">weekly digest on Substack</a>.</p>'
+          ''
   }
 ];
 
@@ -626,6 +642,24 @@ function primaryOf(sem){
   var best=-1,bs=-1;
   for(var k in sem){ if(sem[k]>bs){ bs=sem[k]; best=+k; } }
   return best;
+}
+
+/* residual brightness of attended galaxies, as a fraction of the attention weight */
+var RESID_GLOW = 0.38;
+
+/* clusterIndex -> strongest attention weight among the words step i attends to,
+   excluding the step's own galaxy (a link to itself says nothing) */
+function attendedClusters(i){
+  var out={};
+  var att = i>=0 ? ATT[i] : null;
+  if(!att) return out;
+  var own = primaryOf(STEP_SEM[i]);
+  for(var j in att){
+    var kc = primaryOf(STEP_SEM[+j]);
+    if(kc<0 || kc===own) continue;
+    if(out[kc]===undefined || att[j]>out[kc]) out[kc]=att[j];
+  }
+  return out;
 }
 
 function spawnOut(i){
@@ -898,10 +932,17 @@ function update(dt){
   /* cluster brightness targets follow the display state */
   var sem = disp ? STEP_SEM[disp.i] : null;
   var prim = sem ? primaryOf(sem) : -1;
+  /* the galaxies of attended words keep a faint glow, so the links between
+     galaxies have somewhere to land; strength follows the attention weight */
+  var resid = attendedClusters(disp ? disp.i : -1);
   for(var k=0;k<NCL;k++){
     var c=CL[k];
-    c.target = sem && sem[k]!==undefined ? sem[k]*Math.min(1,disp.env+0.25) : 0;
+    var env = disp ? Math.min(1,disp.env+0.25) : 0;
+    var st = sem && sem[k]!==undefined ? sem[k]*env : 0;
+    var rt = resid[k]!==undefined ? resid[k]*RESID_GLOW*env : 0;
+    c.target = Math.max(st, rt);
     if(sem && sem[k]!==undefined) c.warm = (k===prim?0:1);
+    else if(resid[k]!==undefined) c.warm = 0;
     var rate = c.target>c.e ? 0.14 : 0.04;
     c.e += (c.target-c.e)*(1-Math.pow(1-rate,dtf));
   }
@@ -1431,7 +1472,8 @@ function initGalaxy(){
   group.add(quads);
 
   /* ---------- faint line work: origin links + cluster subgraph ---------- */
-  var MAXSEG=72;
+  var MAXSEG=192;
+  var NARC=10;              /* segments per galaxy-to-galaxy arc */
   var lPos=new Float32Array(MAXSEG*2*3);
   var lCol=new Float32Array(MAXSEG*2*3);
   var lineGeo=new THREE.BufferGeometry();
@@ -1492,6 +1534,20 @@ function initGalaxy(){
     out.add(group.position);
   }
 
+  /* galaxy centre on the ellipsoid surface, world space */
+  function clusterCentreWorld(ci,out){
+    clusterWordWorld({dir:clusterDirs[ci], rad:1.0}, out);
+  }
+  var ARC_BULGE=1.6;
+  var arcA=new THREE.Vector3(), arcB=new THREE.Vector3(), arcM=new THREE.Vector3();
+  var arcP=new THREE.Vector3(), arcQ=new THREE.Vector3();
+  function bez(a,m,b,tt,out){
+    var u=1-tt;
+    out.set(u*u*a.x+2*u*tt*m.x+tt*tt*b.x,
+            u*u*a.y+2*u*tt*m.y+tt*tt*b.y,
+            u*u*a.z+2*u*tt*m.z+tt*tt*b.z);
+  }
+
   /* line colours mix up from the panel background, so faint lines read as faint on dark */
   var BG=[0.039,0.039,0.059], GRN=[0.40,0.73,0.42], INKC=[0.70,0.72,0.78];
   var endV=new THREE.Vector3(), endU=new THREE.Vector3(), projV=new THREE.Vector3();
@@ -1547,6 +1603,32 @@ function initGalaxy(){
             clusterWordWorld(refs3[prs[p][0]],endV);
             clusterWordWorld(refs3[prs[p][1]],endU);
             putSeg(seg,endV.x,endV.y,endV.z,endU.x,endU.y,endU.z,ir,ig,ib);
+            seg++;
+          }
+        }
+      }
+
+      /* phase f: the lit galaxy links to the galaxies of the words it attends
+         to. These are the sentence's backwards attention arrows, mirrored in
+         word space; arcs bulge outward so they sweep over the surface */
+      if(pe>0.01){
+        var own=primaryOf(STEP_SEM[disp.i]);
+        var links=attendedClusters(disp.i);
+        if(own>=0) clusterCentreWorld(own,arcA);
+        for(var kl in links){
+          if(own<0 || seg+NARC>MAXSEG) break;
+          var wl=links[kl];
+          var mixf=Math.min(1,(0.75*wl*disp.env+0.02)*pe);
+          var fr=BG[0]+(GRN[0]-BG[0])*mixf;
+          var fg=BG[1]+(GRN[1]-BG[1])*mixf;
+          var fb=BG[2]+(GRN[2]-BG[2])*mixf;
+          clusterCentreWorld(+kl,arcB);
+          arcM.copy(arcA).add(arcB).multiplyScalar(0.5)
+              .sub(group.position).multiplyScalar(ARC_BULGE).add(group.position);
+          for(var si=0;si<NARC;si++){
+            bez(arcA,arcM,arcB,si/NARC,arcP);
+            bez(arcA,arcM,arcB,(si+1)/NARC,arcQ);
+            putSeg(seg,arcP.x,arcP.y,arcP.z,arcQ.x,arcQ.y,arcQ.z,fr,fg,fb);
             seg++;
           }
         }
@@ -1701,8 +1783,8 @@ function updateProgress(stageIdx){
 function updateNavButtons(stageIdx){
   btnPrev.disabled = stageIdx === 0;
   if (stageIdx === STAGES.length - 1) {
-    btnNext.disabled = true;
-    btnNext.innerHTML = 'Coming Soon';
+    btnNext.disabled = false;
+    btnNext.innerHTML = 'Next: Decision Models <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
   } else {
     btnNext.disabled = false;
     btnNext.innerHTML = 'Next <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
@@ -1756,7 +1838,10 @@ function goToStage(idx){
   stageDriving = false;
 }
 
-btnNext.addEventListener('click', function(){ goToStage(currentStage + 1); });
+btnNext.addEventListener('click', function(){
+  if (currentStage === STAGES.length - 1) { window.location.href = '../decision-models/index.html'; return; }
+  goToStage(currentStage + 1);
+});
 btnPrev.addEventListener('click', function(){ goToStage(currentStage - 1); });
 
 document.addEventListener('keydown', function(e){

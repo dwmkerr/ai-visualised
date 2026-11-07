@@ -120,6 +120,37 @@
     letter-spacing: 0.02em;
   }
 
+
+  .site-nav {
+    display: flex;
+    gap: 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-top: 0.15rem;
+  }
+  .site-nav a {
+    color: #999;
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .site-nav a:hover { color: #666; }
+  .site-nav a.current { color: #666; border-bottom-color: #666; }
+  #source-link {
+    padding: 0 2.5rem 0.9rem;
+    font-size: 0.75rem;
+    color: #999;
+  }
+  #source-link a {
+    color: #888;
+    text-decoration: none;
+    border-bottom: 1px solid #ddd;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  #source-link a:hover { color: #444; border-bottom-color: #888; }
+
   .branding-links {
     display: flex;
     gap: 0.5rem;
@@ -205,6 +236,7 @@
   #narrative-content.fading { opacity: 0; }
 
   @media (max-width: 800px) {
+    #source-link { padding: 0 1.5rem 0.6rem; }
     body { flex-direction: column; }
     #narrative-panel { width: 100%; height: 45vh; min-width: unset; }
     #viz-panel { height: 55vh; }
@@ -233,6 +265,7 @@
     </div>
     </div>
     <a href="https://github.com/dwmkerr/llms-visualised" target="_blank" rel="noopener" class="branding-title" style="text-decoration: none; color: inherit;">LLMs Visualised</a>
+    <nav class="site-nav"><a href="./index.html" class="current" aria-current="page">LLMs Visualised</a><a href="./decision-models/index.html">Decision Models</a><a href="./byte-models/index.html">Byte Models</a></nav>
   </div>
   <div id="narrative-content"></div>
   <div id="nav-bar">
@@ -389,8 +422,7 @@ const STAGES = [
     title: 'More dimensions, richer meaning',
     body: `<p>Real language models use <strong>thousands of dimensions</strong> - not just three. Models like Claude use many thousands. Each dimension captures a different facet of meaning: sentiment, formality, temporality, and countless others.</p>
            <p>This is the foundational idea behind a large language model - creating a conceptual space that relates words to each other based on meaning.</p>
-           <p>And real models don't use whole words - they use <em>tokens</em>, pieces of words. How we build these dimensions and work with the words, we'll come to next.</p>
-           <p><strong>More chapters coming soon.</strong> For updates, check my <a href="https://dwmkerr.substack.com" target="_blank" style="color: #1565c0;">weekly digest on Substack</a>.</p>`,
+           <p>And real models don't use whole words - they use <em>tokens</em>, pieces of words. How we build these dimensions and work with the words, we'll come to next.</p>`,
     getPositions: () => WORDS.map(w => ({
       x: w.animal - 5,
       y: w.food - 5,
@@ -710,8 +742,8 @@ function updateProgress(stageIdx) {
 function updateButtons(stageIdx) {
   btnPrev.disabled = stageIdx === 0;
   if (stageIdx === STAGES.length - 1) {
-    btnNext.disabled = true;
-    btnNext.innerHTML = 'Coming Soon';
+    btnNext.disabled = false;
+    btnNext.innerHTML = 'Next: Chapter 2 <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
   } else {
     btnNext.disabled = false;
     btnNext.innerHTML = 'Next <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
@@ -776,7 +808,10 @@ initPositions.forEach((p, i) => {
    EVENTS
    =================================================================== */
 
-btnNext.addEventListener('click', () => goToStage(currentStage + 1));
+btnNext.addEventListener('click', () => {
+  if (currentStage === STAGES.length - 1) { window.location.href = 'context/index.html'; return; }
+  goToStage(currentStage + 1);
+});
 btnPrev.addEventListener('click', () => goToStage(currentStage - 1));
 
 document.addEventListener('keydown', (e) => {

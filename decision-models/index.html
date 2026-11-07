@@ -11,7 +11,7 @@
   gtag('js', new Date());
   gtag('config', 'G-WFTE4NBDQ1');
 </script>
-<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="icon" type="image/png" href="../favicon.png">
 <title>LLMs vs Decision Models</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
@@ -123,16 +123,35 @@
     letter-spacing: 0.02em;
   }
 
-  .branding-section {
+  .site-nav {
+    display: flex;
+    gap: 0.9rem;
     font-size: 0.7rem;
     font-weight: 500;
-    color: #999;
     letter-spacing: 0.02em;
+    margin-top: 0.15rem;
   }
-
-  .branding-section a { color: #999; text-decoration: none; }
-  .branding-section a:hover { color: #666; }
-  .branding-section .current { color: #666; }
+  .site-nav a {
+    color: #999;
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .site-nav a:hover { color: #666; }
+  .site-nav a.current { color: #666; border-bottom-color: #666; }
+  #source-link {
+    padding: 0 2.5rem 0.9rem;
+    font-size: 0.75rem;
+    color: #999;
+  }
+  #source-link a {
+    color: #888;
+    text-decoration: none;
+    border-bottom: 1px solid #ddd;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  #source-link a:hover { color: #444; border-bottom-color: #888; }
 
   .branding-links {
     display: flex;
@@ -394,6 +413,7 @@
   }
 
   @media (max-width: 800px) {
+    #source-link { padding: 0 1.5rem 0.6rem; }
     body { flex-direction: column; }
     #narrative-panel { width: 100%; height: 45vh; min-width: unset; }
     #viz-panel { height: 55vh; }
@@ -423,9 +443,10 @@
     </div>
     </div>
     <a href="https://github.com/dwmkerr/llms-visualised" target="_blank" rel="noopener" class="branding-title" style="text-decoration: none; color: inherit;">LLMs Visualised</a>
-    <div class="branding-section"><a href="../../index.html">Chapters</a> &middot; <span class="current">Explainers</span></div>
+    <nav class="site-nav"><a href="../index.html">LLMs Visualised</a><a href="../decision-models/index.html" class="current" aria-current="page">Decision Models</a><a href="../byte-models/index.html">Byte Models</a></nav>
   </div>
   <div id="narrative-content"></div>
+  <div id="source-link"><a href="https://dwmkerr.com/understanding-jev-decision-models/" target="_blank" rel="noopener">From the article: Understanding Jev and System 1 Models</a></div>
   <div id="nav-bar">
     <button class="nav-btn" id="btn-prev" disabled>
       <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
@@ -930,39 +951,33 @@ return { idle:idle, finish:finish, play:play, emphasiseModels:emphasiseModels };
 var STAGES = [
   {
     label: 'Stage 1 of 5',
-    title: 'Same question, two packagings',
-    body: `<p>A bank wants a model to judge three transactions. The same facts are sent to two models, packaged two ways. On the left is a <strong>prose prompt</strong>: sentences with some JSON bolted on, which is what a completion model expects. On the right is a <strong>typed request</strong>: the same facts as named fields, with the questions and their allowed answers spelled out.</p>
-           <p>Look at the bright text. It is identical on both sides. The faint parts are packaging: prose glue on the left, braces and quotes on the right. Hover over a row and its twin lights up.</p>
-           <p>One row has no twin. <span class="hl hl-prose">Reply ONLY with JSON</span> is an instruction about the shape of the answer. The typed request does not need it, because the shape is part of the request. That one row is the real difference.</p>`,
+    title: 'Completion models vs decision models',
+    body: `<p>There are a couple of really important differences between regular LLMs and decision models. The visual puts the same question to both: a <strong>completion model</strong> on the left, a <strong>decision model</strong> on the right.</p>
+           <p>The bright text in the two inputs is identical. The faint parts are packaging: prose glue on the left, braces and quotes on the right. Hover over a row and its twin lights up.</p>`,
   },
   {
     label: 'Stage 2 of 5',
-    title: 'Two kinds of model',
-    body: `<p>A <strong>completion model</strong> is a large language model. Give it text and it writes the text that should come next. Ask it a question and it answers by writing.</p>
-           <p>A <strong>decision model</strong> is built for typed questions. It reads the state, scores each question against its allowed answers, and returns the scores. It does not write anything.</p>
-           <p>Both can be trained on the same kind of data and hold the same kind of knowledge. Think of them as the same brain with a different mouth. What does that change when they are asked to work?</p>`,
+    title: 'LLMs are unstructured, decision models are structured',
+    body: `<p>We can try and push LLMs to treat input as structured, but we're relying on the training of the model to respect that (or code that wraps the model and asks it to recreate output again if it seems to not be well structured). This essentially takes effort and overhead if we want to deal with structured data natively.</p>`,
   },
   {
     label: 'Stage 3 of 5',
-    title: 'Press play',
-    body: `<p>Both models start at the same moment. The blue dots are the model's <strong>weights</strong> firing, and each burst is one pass through the whole network.</p>
-           <p>On the right, the weights fire once and every answer arrives together. Three questions are scored in a single pass. Then it waits.</p>
-           <p>On the left, every character of output is another full pass through the weights. The model writes one piece of text at a time, so the dots keep firing until the writing stops. Each transaction is a separate call, so there are three bursts of typing with a pause between them. The counters under each side keep score.</p>`,
+    title: 'Character by character, or all in one go',
+    body: `<p>With an LLM, even simple output such as a short JSON structure requires prefill plus a forward pass per output token. Decision models are essentially classifiers: the single prefill step produces the <em>entire output</em> (a distribution, which is then serialized to JSON).</p>
+           <p>This is also what allows us to 'fan out', which is what makes a model seem like it is making many decisions in parallel (it's still one round through the model, but the input can be complex and represent many requests; the output is still produced in one go).</p>`,
   },
   {
     label: 'Stage 4 of 5',
-    title: 'Same verdict, different delivery',
-    body: `<p>Both models flag the first transaction. <span class="hl hl-verdict">Quick Coin Limited</span> is a fuzzy match for the flagged payee QuickCoin Ltd. Both pass the other two as safe. The judgement is the same on both sides.</p>
-           <p>The difference is the delivery. The right side returned typed answers, each with a probability. The left side wrote text that looks like JSON, and then kept writing. The <span class="hl hl-coda">red line</span> is a prose coda: a completion model has no natural point at which to stop.</p>
-           <p>The counts are approximate and words stand in for tokens. Every output token costs a pass. The right side spent one pass and produced no text at all.</p>`,
+    title: 'Forcing structure',
+    body: `<p>On the left, we are trying to force a structured approach. Models are well-trained to handle this, but can make mistakes. Conversational models in particular are <em>trained to be conversational</em> and can be noisy. The <span class="hl hl-coda">red line</span> is the model carrying on talking after the answer.</p>
+           <p>On the right, we are using native structured data.</p>`,
   },
   {
     label: 'Stage 5 of 5',
-    title: 'Why it matters',
-    body: `<p>One pass, against one pass per output token. That gap grows with the length of the answer, and it is paid every time the question is asked.</p>
-           <p>Typed scores can be read straight into a system: compare a probability with a threshold and act. Text has to be parsed first, checked for the right shape, and stripped of anything the model added after the answer.</p>
-           <p>Neither model is wrong. A completion model asked for a decision is a capable model doing an unnatural job. Where the task is writing, use a model that writes. Where the same typed question is asked over and over, a decision model answers it directly.</p>
-           <p><strong>More chapters coming soon.</strong> For updates, check my <a href="https://dwmkerr.substack.com" target="_blank" style="color: #1565c0;">weekly digest on Substack</a>.</p>`,
+    title: 'Every output token is a forward pass',
+    body: `<p>On the left, we see that every output token requires a full forward pass. Even if the output is small there is a lot of work going on. The counters under each side keep score; the counts are approximate.</p>
+           <p>On the right, a single prefill step produces the entire response in one go.</p>
+           <p>The full write-up, with the Space Invaders and fraud examples, is in the article linked below.</p>`,
   },
 ];
 
@@ -1018,8 +1033,8 @@ function updateProgress(stageIdx) {
 function updateButtons(stageIdx) {
   btnPrev.disabled = stageIdx === 0;
   if (stageIdx === STAGES.length - 1) {
-    btnNext.disabled = true;
-    btnNext.innerHTML = 'Coming Soon';
+    btnNext.disabled = false;
+    btnNext.innerHTML = 'Next: Byte Models <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
   } else {
     btnNext.disabled = false;
     btnNext.innerHTML = 'Next <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
@@ -1051,7 +1066,10 @@ updateButtons(0);
    EVENTS
    =================================================================== */
 
-btnNext.addEventListener('click', function(){ goToStage(currentStage + 1); });
+btnNext.addEventListener('click', function(){
+  if (currentStage === STAGES.length - 1) { window.location.href = '../byte-models/index.html'; return; }
+  goToStage(currentStage + 1);
+});
 btnPrev.addEventListener('click', function(){ goToStage(currentStage - 1); });
 
 document.addEventListener('keydown', function(e){
