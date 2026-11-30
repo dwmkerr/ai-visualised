@@ -1,7 +1,7 @@
-# LLMs Visualised
+# AI Visualised
 
 ## Live Site
-https://dwmkerr.github.io/llms-visualised/
+https://dwmkerr.github.io/ai-visualised/
 
 ## Writing Style
 
@@ -15,15 +15,17 @@ Follow the `dwmkerr-toolkit:writing-style` skill for all narrative text. Additio
 ## Branding
 
 - "dwmkerr" links to https://dwmkerr.com
-- "LLMs Visualised" title links to the GitHub repo
+- "AI Visualised" title links to the GitHub repo
 - GitHub icon links to the repo (not profile)
 - Social links: LinkedIn, GitHub (repo), Substack
-- Branding uses `.branding-row` wrapper + `.branding-title` below
+- `.branding` top left: the title, then `.site-nav` (What is an LLM, Decision Models, Byte Models; current one underlined, drafts tagged `draft`)
+- `.branding-right` top right: dwmkerr name + social icons
 - Colors: name `#666`, icons `#888`
 
 ## Publishing
 
-- Only Chapter 1 is published (root `index.html`)
-- Unpublished chapters live in `wip/`
-- Last stage shows "Coming Soon" button (disabled) + Substack CTA
-- When publishing a new chapter: move from `wip/` to root slug dir, update nav links, remove "Coming Soon" from previous chapter
+- Pages deploys `main` from the repo root
+- Root `index.html` is the primer "What is an LLM"; chapters live in slug dirs (`dimensions-of-meaning/`, `context/`); sections in `decision-models/`, `byte-models/`
+- Unpublished chapter prototypes live in `wip/`
+- Only the final page (Byte Models) ends with the "Coming Soon" button + Substack CTA
+- When adding a page: give it the shared header, chain the previous page's last-stage Next button to it, move "Coming Soon" to the new last page

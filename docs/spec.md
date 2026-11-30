@@ -2,7 +2,7 @@
 
 ## Overview
 
-**LLMs Visualised** — An interactive visual guide to large language models.
+**AI Visualised** — An interactive visual guide to large language models.
 
 A chapter-based guide explaining how LLMs work, targeted at a general audience who want intuitive understanding without academic jargon.
 
@@ -22,7 +22,11 @@ Each chapter is a self-contained HTML file with:
 ## Architecture
 
 ```
-index.html                        # Ch 1: Word embeddings & dimensions
+index.html                        # Primer: How an LLM Works
+dimensions-of-meaning/index.html  # Ch 1: Word embeddings & dimensions
+context/index.html                # Ch 2: How context picks a meaning
+decision-models/index.html        # Section: LLMs vs decision models
+byte-models/index.html            # Section: byte models
 completions/index.html            # Ch 2: From embeddings to next-word prediction
 temperature/index.html            # Ch 3: Temperature parameter
 attention/index.html              # Ch 4: Attention mechanism
@@ -61,4 +65,4 @@ All chapters share a consistent visual language:
 - [ ] Create landing page
 - [ ] Create shared CSS/JS (optional — may keep self-contained)
 - [ ] GitHub Pages deployment pipeline
-- [x] Choose project name: LLMs Visualised
+- [x] Choose project name: AI Visualised

@@ -1,11 +1,11 @@
 ---
 name: chapter-builder
-description: Build or rebuild a chapter for the LLMs Visualised guide. Produces a self-contained HTML file with narrative text and Three.js 3D visualizations following the project's design system.
+description: Build or rebuild a chapter for the AI Visualised guide. Produces a self-contained HTML file with narrative text and Three.js 3D visualizations following the project's design system.
 ---
 
 # Chapter Builder Agent
 
-You build chapters for the **LLMs Visualised** interactive guide. Each chapter is a single self-contained HTML file with a split-panel layout: narrative text (left, 40%) and Three.js 3D visualization (right, 60%).
+You build chapters for the **AI Visualised** interactive guide. Each chapter is a single self-contained HTML file with a split-panel layout: narrative text (left, 40%) and Three.js 3D visualization (right, 60%).
 
 ## Before You Start
 
