@@ -127,7 +127,7 @@
     z-index: 20;
   }
 
-  .site-nav .draft { font-weight: 400; color: #bbb; margin-left: 0.2rem; }
+  .site-nav .draft { font-weight: 400; color: #bbb; margin-left: 0.2rem; display: inline-block; }
 
   .site-nav {
     display: flex;
@@ -391,7 +391,7 @@
 <div id="narrative-panel">
   <div class="branding">
     <a href="https://github.com/dwmkerr/ai-visualised" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">AI Visualised</a>
-    <nav class="site-nav"><a href="../index.html" class="current" aria-current="page">What is an LLM</a><a href="../decision-models/index.html">Decision Models <span class="draft">draft</span></a><a href="../byte-models/index.html">Byte Models <span class="draft">draft</span></a></nav>
+    <nav class="site-nav"><a href="../index.html" class="current" aria-current="page">What is an LLM</a><a href="../decision-models/index.html">Decision Models <span class="draft">draft</span></a><a href="../byte-models/index.html">Byte Models <span class="draft">draft</span></a><a href="../transformer-architecture/index.html">Transformer Architecture <span class="draft">draft</span></a></nav>
   </div>
   <div class="branding-right">
     <a href="https://dwmkerr.com" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">dwmkerr</a>
@@ -557,7 +557,7 @@ var STAGES = [
     label: 'Stage 5 of 5',
     title: 'What the field is',
     from: 8, to: 8, hold: true,
-    body: '<p>The field behind the card is a slice of the <strong>word space</strong> the model knows: the same kind of space as the dimensions of meaning in <a href="../dimensions-of-meaning/index.html">Chapter 1</a>, flattened so it can be drawn. Words with similar meanings sit close together, which is why each lit region reads as a theme.</p>'+
+    body: '<p>The field behind the card is a slice of the <strong>word space</strong> the model knows: the same kind of space as the dimensions of meaning in <a href="../index.html">Chapter 1</a>, flattened so it can be drawn. Words with similar meanings sit close together, which is why each lit region reads as a theme.</p>'+
           '<p>A few things are simplified. Real models work on <strong>tokens</strong>, pieces of words, so the words here stand in for them. The arrow thicknesses and the brightness of each region are illustrative, not measured from a real model.</p>'+
           '<p>Want to look again? Hover any word in the sentence or the output to replay its step. The transport bar below the card steps through and plays.</p>'+
           ''

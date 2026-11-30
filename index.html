@@ -12,7 +12,7 @@
   gtag('config', 'G-WFTE4NBDQ1');
 </script>
 <link rel="icon" type="image/png" href="favicon.png">
-<title>How an LLM Works</title>
+<title>Ch 01: Dimensions of Meaning</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
@@ -43,14 +43,10 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    padding: 4.5rem 2.5rem 3rem;
+    justify-content: center;
+    padding: 3.5rem 2.5rem 3rem;
     overflow-y: auto;
   }
-
-  /* auto margins centre a short stage; with justify-content centred instead,
-     a long stage would overflow both ends and clip under the branding */
-  .stage-inner { margin: auto 0; }
 
   .stage-label {
     font-size: 0.75rem;
@@ -77,59 +73,21 @@
   }
 
   .stage-body p { margin-bottom: 0.9rem; }
-  .stage-body a { color: #1565c0; text-decoration: none; border-bottom: 1px solid #c5d8f3; }
-  .stage-body a:hover { border-bottom-color: #1565c0; }
-  .stage-body code {
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 0.88em;
-    background: rgba(66,165,245,0.12);
-    color: #1565c0;
-    padding: 0.05em 0.35em;
+
+  .word-tag {
+    display: inline-block;
+    padding: 0.1em 0.45em;
     border-radius: 4px;
-  }
-  .stage-body .aside {
-    font-size: 0.95rem;
-    color: #666;
-    border-left: 3px solid #e0e0e0;
-    padding-left: 0.8rem;
+    font-weight: 600;
+    font-size: 0.95em;
+    margin: 0 0.05em;
   }
 
-  /* Glossary chips: click one to open its definition under the chips */
-  .terms {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: center;
-    font-size: 0.8rem;
-    color: #888;
-    margin-top: 0.4rem;
-  }
-  .terms button {
-    font-family: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #1565c0;
-    background: rgba(66,165,245,0.14);
-    border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 0.15rem 0.55rem;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-  }
-  .terms button:hover { background: rgba(66,165,245,0.24); }
-  .terms button.open { border-color: #1565c0; background: #fff; }
-  .gloss-def {
-    margin-top: 0.7rem;
-    padding: 0.7rem 0.9rem;
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: #444;
-  }
-  .gloss-def b { color: #111; }
-  .gloss-def:empty { display: none; }
+  .word-chicken   { background: rgba(255,183,77,0.2);  color: #e68a00; }
+  .word-salmon    { background: rgba(239,83,80,0.2);   color: #c62828; }
+  .word-dog       { background: rgba(66,165,245,0.2);  color: #1565c0; }
+  .word-freedom   { background: rgba(171,71,188,0.2);  color: #7b1fa2; }
+  .word-cookbook   { background: rgba(102,187,106,0.2); color: #2e7d32; }
 
   /* Branding */
   .branding {
@@ -166,7 +124,8 @@
     z-index: 20;
   }
 
-  .site-nav .draft { font-weight: 400; color: #bbb; margin-left: 0.2rem; }
+  .site-nav .draft { font-weight: 400; color: #bbb; margin-left: 0.2rem; display: inline-block; }
+
 
   .site-nav {
     display: flex;
@@ -276,118 +235,18 @@
   .dot.active { background: #222; transform: scale(1.3); }
   .dot.visited { background: #888; }
 
+  #viz-panel { flex: 1; position: relative; height: 100vh; }
+  #viz-panel canvas { display: block; }
+
   #narrative-content { transition: opacity 0.35s ease; }
   #narrative-content.fading { opacity: 0; }
-
-  /* ===================================================================
-     VIZ PANEL: one pipeline diagram that lights up the stage in hand.
-     Blue = tokens and vectors, violet = attention, green = feed-forward,
-     amber = the output guess, grey dots = weights.
-     =================================================================== */
-  :root{
-    --bg:#0a0a0f; --card:#15151c; --border:#2a2a35; --paper:#1b1b24;
-    --ink:#eee; --muted:#888; --faint:#444;
-    --blue:#42a5f5; --blue-soft:#13283d;
-    --green:#66bb6a; --green-soft:#12271a;
-    --amber:#ffb74d; --amber-soft:#2e2412;
-    --violet:#b39ddb; --violet-soft:#241c36;
-    --mono:ui-monospace,"SF Mono",Menlo,monospace;
-  }
-
-  #viz-panel {
-    flex: 1;
-    position: relative;
-    height: 100vh;
-    background: var(--bg);
-    color: var(--ink);
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  /* auto margins centre the stage when it fits and let the panel scroll
-     when it does not, which justify-content:center would clip */
-  #viz-inner {
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px 20px;
-  }
-  #stage {
-    margin: auto;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  #viz {
-    display: block;
-    width: min(720px, 100%);
-    height: auto;
-    max-height: calc(100vh - 48px);
-  }
-
-  svg text { font-family: 'Inter', sans-serif; fill: var(--ink); }
-  .g { transition: opacity .45s ease; }
-  .t-sent { font-size: 20px; font-weight: 500; }
-  .t-blank { fill: var(--amber); font-weight: 700; }
-  .t-tok { font-family: var(--mono); font-size: 14px; font-weight: 600; fill: var(--blue); }
-  .t-id { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
-  .t-lbl { font-size: 12px; font-weight: 600; letter-spacing: .08em; fill: var(--muted); }
-  .t-small { font-size: 12px; fill: var(--muted); }
-  .t-box { font-size: 15px; font-weight: 600; }
-  .t-pct { font-family: var(--mono); font-size: 12.5px; fill: var(--muted); }
-  .t-cand { font-family: var(--mono); font-size: 13.5px; font-weight: 600; }
-  .t-att { font-family: var(--mono); font-size: 11px; font-weight: 600; fill: var(--violet); }
-  .t-v { fill: var(--violet); } .t-g { fill: var(--green); } .t-a { fill: var(--amber); }
-  .chip { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 1.5; }
-  .chip-new { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.5; }
-  .cell-pos { fill: var(--blue); } .cell-neg { fill: var(--amber); }
-  .cellbg { fill: none; stroke: var(--border); stroke-width: 1; }
-  .layer { fill: var(--card); stroke: var(--muted); stroke-width: 1.3; }
-  .stack { fill: var(--card); stroke: var(--border); stroke-width: 1.2; }
-  .sub-att { fill: var(--violet-soft); stroke: var(--violet); stroke-width: 1.2; }
-  .sub-ff { fill: var(--green-soft); stroke: var(--green); stroke-width: 1.2; }
-  .ffbox { fill: var(--card); stroke: var(--green); stroke-width: 1.3; }
-  .ffline { stroke: var(--green); stroke-width: 1; opacity: .7; }
-  .ffnode { fill: var(--green); }
-  .arc { fill: none; stroke: var(--violet); stroke-linecap: round; }
-  .anchor { fill: var(--violet); }
-  .outbox { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.3; }
-  .bar { fill: var(--amber); }
-  .bartrack { fill: var(--paper); }
-  .arrow { stroke: var(--muted); stroke-width: 1.4; fill: none; }
-  .ahead { fill: var(--muted); }
-  .blackbox { fill: var(--card); stroke: var(--border); stroke-width: 1.5; }
-  .bb-text { fill: var(--ink); font-size: 28px; font-weight: 700; letter-spacing: .02em; }
-  .bb-sub { fill: var(--muted); font-size: 13px; }
-  .wdot { fill: var(--blue); opacity: .3; }
-  .sweep { fill: var(--blue); opacity: 0; }
-  .posb { fill: var(--card); stroke: var(--blue); stroke-width: 1.2; }
-  .t-posb { font-family: var(--mono); font-size: 10.5px; fill: var(--blue); font-weight: 600; }
-  .counter { font-family: var(--mono); font-size: 12.5px; fill: var(--muted); }
-  .sparkle .wdot { animation: spark 1.6s ease-in-out infinite; }
-  @keyframes spark { 0%,100% { opacity: .15; } 50% { opacity: .85; } }
-  .sweeping .sweep { animation: sweep 2.2s cubic-bezier(.45,0,.55,1) 1; }
-  @keyframes sweep {
-    0% { opacity: 0; transform: translateY(0); }
-    10% { opacity: .16; } 90% { opacity: .16; }
-    100% { opacity: 0; transform: translateY(520px); }
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    .sparkle .wdot, .sweeping .sweep { animation: none; }
-    .g { transition: none; }
-  }
 
   @media (max-width: 800px) {
     #source-link { padding: 0 1.5rem 0.6rem; }
     body { flex-direction: column; }
     #narrative-panel { width: 100%; height: 45vh; min-width: unset; }
     #viz-panel { height: 55vh; }
-    #viz-inner { padding: 16px 16px 20px; }
-    #viz { max-height: none; }
-    #narrative-content { padding: 5rem 1.5rem 1.5rem; }
+    #narrative-content { padding: 1.5rem; }
     .stage-title { font-size: 1.4rem; }
     .branding { left: 1.5rem; }
     .branding-right { right: 1.5rem; }
@@ -399,7 +258,7 @@
 <div id="narrative-panel">
   <div class="branding">
     <a href="https://github.com/dwmkerr/ai-visualised" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">AI Visualised</a>
-    <nav class="site-nav"><a href="./index.html" class="current" aria-current="page">What is an LLM</a><a href="./decision-models/index.html">Decision Models <span class="draft">draft</span></a><a href="./byte-models/index.html">Byte Models <span class="draft">draft</span></a></nav>
+    <nav class="site-nav"><a href="./index.html" class="current" aria-current="page">What is an LLM</a><a href="./decision-models/index.html">Decision Models <span class="draft">draft</span></a><a href="./byte-models/index.html">Byte Models <span class="draft">draft</span></a><a href="./transformer-architecture/index.html">Transformer Architecture <span class="draft">draft</span></a></nav>
   </div>
   <div class="branding-right">
     <a href="https://dwmkerr.com" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">dwmkerr</a>
@@ -416,7 +275,6 @@
     </div>
   </div>
   <div id="narrative-content"></div>
-  <div id="source-link">Primer. Token IDs, vector values, attention weights and probabilities are illustrative. Layer counts are typical for a 7B model.</div>
   <div id="nav-bar">
     <button class="nav-btn" id="btn-prev" disabled>
       <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
@@ -430,374 +288,540 @@
   </div>
 </div>
 
-<div id="viz-panel">
-  <div id="viz-inner">
-  <div id="stage">
-    <svg id="viz" viewBox="0 0 640 770" role="img" aria-label="The pipeline of a large language model: text, tokens, vectors, transformer layers with attention and feed-forward, output probabilities."></svg>
-  </div>
-  </div>
-</div>
+<div id="viz-panel"></div>
 
-<script>
-/* ===================================================================
-   DIAGRAM
-   =================================================================== */
-var NS = 'http://www.w3.org/2000/svg';
-function el(tag, a, p, text) {
-  var e = document.createElementNS(NS, tag);
-  for (var k in a) e.setAttribute(k, a[k]);
-  if (text != null) e.textContent = text;
-  if (p) p.appendChild(e);
-  return e;
-}
-function arrow(p, x, y1, y2) {
-  el('line', {x1:x, y1:y1, x2:x, y2:y2-6, 'class':'arrow'}, p);
-  el('path', {d:'M'+(x-4.5)+' '+(y2-7)+' L'+x+' '+y2+' L'+(x+4.5)+' '+(y2-7)+'Z', 'class':'ahead'}, p);
-}
-
-var TOKS = [{t:'I',id:40},{t:'_paid',id:7318},{t:'_the',id:279},{t:'_money',id:3300},{t:'_into',id:1139},{t:'_the',id:279}];
-var NEXT = {t:'_bank', id:6201};
-var ATT = [0.03, 0.30, 0.05, 0.42, 0.15, 0.05];
-var P1 = [['_bank',.62],['_account',.18],['_ATM',.04],['_wrong',.03],['_pot',.02]];
-var P2 = [['.',.44],['_account',.21],['_yesterday',.09],['_and',.07],[',',.05]];
-function X(i) { return 70 + i*84; }
-
-// Seeded values keep the picture stable between visits; the two "_the" tokens share a row
-function rng(seed) {
-  // small seeds give a first draw near -1, so burn two draws before use
-  seed = (seed*16807) % 2147483647; seed = (seed*16807) % 2147483647;
-  return function(){ seed = (seed*16807) % 2147483647; return (seed/2147483647)*2 - 1; };
-}
-var EMB = {};
-TOKS.concat([NEXT]).forEach(function(t){
-  if (!EMB[t.t]) { var r = rng(t.id*31+7); EMB[t.t] = [0,1,2,3,4,5,6,7].map(function(){ return Math.round(r()*100)/100; }); }
-});
-var POS = [0,1,2,3,4,5,6].map(function(i){ var r = rng(i*97+13); return [0,1,2,3,4,5,6,7].map(function(){ return r()*0.35; }); });
-
-var svg = document.getElementById('viz');
-var G = {};
-function grp(name) { G[name] = el('g', {'class':'g'}, svg); return G[name]; }
-
-// Sentence
-var gS = grp('sent');
-var sentA = el('text', {x:320, y:42, 'text-anchor':'middle', 'class':'t-sent'}, gS);
-var counter = el('text', {x:620, y:72, 'text-anchor':'end', 'class':'counter'}, gS, '');
-
-// Tokens
-var gT = grp('tok');
-el('text', {x:22, y:92, 'class':'t-lbl'}, gT, 'TOKENS');
-var tokEls = TOKS.concat([NEXT]).map(function(t, i){
-  var g = el('g', {}, gT);
-  el('rect', {x:X(i)-38, y:100, width:76, height:32, rx:7, 'class': i===6 ? 'chip-new' : 'chip'}, g);
-  el('text', {x:X(i), y:121, 'text-anchor':'middle', 'class':'t-tok' + (i===6 ? ' t-a' : '')}, g, t.t);
-  el('text', {x:X(i), y:148, 'text-anchor':'middle', 'class':'t-id'}, g, '#' + t.id);
-  return g;
-});
-
-// Vectors
-var gV = grp('vec');
-el('text', {x:22, y:172, 'class':'t-lbl'}, gV, 'VECTORS');
-var vecCells = [];
-for (var i = 0; i < 7; i++) {
-  var g = el('g', {}, gV), cells = [];
-  for (var k = 0; k < 8; k++) {
-    el('rect', {x:X(i)-11, y:180+k*8, width:22, height:7, rx:1.5, 'class':'cellbg'}, g);
-    cells.push(el('rect', {x:X(i)-11, y:180+k*8, width:22, height:7, rx:1.5}, g));
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
-  vecCells.push({g:g, cells:cells});
 }
-el('text', {x:620, y:172, 'text-anchor':'end', 'class':'t-small'}, gV, '8 of about 4,000 numbers shown');
-var gP = grp('pos');
-var posEls = [0,1,2,3,4,5,6].map(function(i){
-  var g = el('g', {}, gP);
-  el('rect', {x:X(i)+15, y:182, width:20, height:16, rx:4, 'class':'posb'}, g);
-  el('text', {x:X(i)+25, y:194, 'text-anchor':'middle', 'class':'t-posb'}, g, String(i+1));
-  return g;
-});
+</script>
 
-// Transformer layer with stack shadows behind it
-var gL = grp('layer');
-var gStack = el('g', {'class':'g'}, gL);
-el('rect', {x:44, y:270, width:576, height:252, rx:14, 'class':'stack'}, gStack);
-el('rect', {x:37, y:276, width:576, height:252, rx:14, 'class':'stack'}, gStack);
-el('rect', {x:24, y:284, width:592, height:252, rx:14, 'class':'layer'}, gL);
-el('text', {x:40, y:308, 'class':'t-box'}, gL, 'Transformer layer');
-var layerCount = el('text', {x:600, y:308, 'text-anchor':'end', 'class':'t-box'}, gL, 'x 32');
-var gAtt = el('g', {'class':'g'}, gL);
-el('rect', {x:36, y:318, width:568, height:112, rx:10, 'class':'sub-att'}, gAtt);
-el('text', {x:48, y:338, 'class':'t-lbl t-v'}, gAtt, 'ATTENTION');
-ATT.forEach(function(w, i){
-  if (i === 5) return;
-  var x1 = X(5), x2 = X(i), h = Math.min(74, 22 + (x1-x2)*0.16);
-  el('path', {d:'M'+x1+' 408 C'+x1+' '+(408-h)+' '+x2+' '+(408-h)+' '+x2+' 408', 'class':'arc',
-    'stroke-width': (1 + w*16).toFixed(1), opacity: (0.35 + w*1.5).toFixed(2)}, gAtt);
-  // weights sit under their anchor, below every arc, so no label is ever crossed
-  el('text', {x:x2, y:426, 'text-anchor':'middle', 'class':'t-att'}, gAtt, Math.round(w*100) + '%');
-});
-for (var a = 0; a < 6; a++) el('circle', {cx:X(a), cy:408, r: a===5 ? 5 : 3.5, 'class':'anchor'}, gAtt);
-el('text', {x:X(5), y:426, 'text-anchor':'middle', 'class':'t-att'}, gAtt, 'asks');
-var gFF = el('g', {'class':'g'}, gL);
-el('rect', {x:36, y:440, width:568, height:84, rx:10, 'class':'sub-ff'}, gFF);
-el('text', {x:48, y:460, 'class':'t-lbl t-g'}, gFF, 'FEED-FORWARD');
-var FF_IN = [[-14,478],[-14,491],[-14,504]], FF_MID = [[0,483],[0,499]], FF_OUT = [[14,478],[14,491],[14,504]];
-for (var f = 0; f < 6; f++) {
-  var fx = X(f), fg = el('g', {}, gFF);
-  el('rect', {x:fx-26, y:468, width:52, height:46, rx:7, 'class':'ffbox'}, fg);
-  FF_IN.forEach(function(p){ FF_MID.forEach(function(q){ el('line', {x1:fx+p[0], y1:p[1], x2:fx+q[0], y2:q[1], 'class':'ffline'}, fg); }); });
-  FF_MID.forEach(function(q){ FF_OUT.forEach(function(r){ el('line', {x1:fx+q[0], y1:q[1], x2:fx+r[0], y2:r[1], 'class':'ffline'}, fg); }); });
-  FF_IN.concat(FF_MID, FF_OUT).forEach(function(n){ el('circle', {cx:fx+n[0], cy:n[1], r:2.4, 'class':'ffnode'}, fg); });
-}
-// A pale band that sweeps down the pipeline on the forward-pass steps
-var sweep = el('rect', {x:24, y:86, width:592, height:40, rx:8, 'class':'sweep'}, svg);
-
-// Output
-var gO = grp('out');
-arrow(gO, X(5), 538, 560);
-el('rect', {x:24, y:562, width:592, height:44, rx:10, 'class':'outbox'}, gO);
-el('text', {x:40, y:589, 'class':'t-box'}, gO, 'Output layer');
-el('text', {x:600, y:589, 'text-anchor':'end', 'class':'t-small'}, gO, 'last vector, a score per token, softmax');
-var gPr = grp('probs');
-el('text', {x:22, y:632, 'class':'t-lbl'}, gPr, 'NEXT TOKEN');
-var bars = [0,1,2,3,4].map(function(i){
-  var y = 642 + i*24, g = el('g', {}, gPr);
-  var lab = el('text', {x:150, y:y+14, 'text-anchor':'end', 'class':'t-cand'}, g, '');
-  el('rect', {x:160, y:y+2, width:380, height:16, rx:4, 'class':'bartrack'}, g);
-  var b = el('rect', {x:160, y:y+2, width:0, height:16, rx:4, 'class':'bar'}, g);
-  var pct = el('text', {x:548, y:y+14, 'class':'t-pct'}, g, '');
-  return {lab:lab, b:b, pct:pct};
-});
-el('text', {x:160, y:764, 'class':'t-small'}, gPr, '... and about 100,000 more, each with a tiny chance');
-
-// Step 0: the whole model as one box
-var gB = grp('bb');
-el('rect', {x:24, y:86, width:592, height:520, rx:16, 'class':'blackbox'}, gB);
-for (var r2 = 0; r2 < 14; r2++) for (var c2 = 0; c2 < 26; c2++) el('circle', {cx:58+c2*20.8, cy:120+r2*34, r:2.2, 'class':'wdot'}, gB);
-el('rect', {x:220, y:300, width:200, height:84, rx:12, 'class':'blackbox'}, gB);
-el('text', {x:320, y:340, 'text-anchor':'middle', 'class':'bb-text'}, gB, 'LLM');
-el('text', {x:320, y:364, 'text-anchor':'middle', 'class':'bb-sub'}, gB, 'billions of numbers (weights)');
-
-// Training step: weight dots over every learned part
-var gTr = grp('train');
-[[176,248],[318,428],[440,522],[562,604]].forEach(function(z){
-  for (var yy = z[0]+8; yy < z[1]; yy += 13) for (var xx = 36; xx < 606; xx += 13) el('circle', {cx:xx, cy:yy, r:1.7, 'class':'wdot'}, gTr);
-});
-
-function setVec(i, vals) {
-  vecCells[i].cells.forEach(function(c, k){
-    var v = vals[k];
-    c.setAttribute('class', v >= 0 ? 'cell-pos' : 'cell-neg');
-    c.setAttribute('opacity', Math.min(1, 0.15 + Math.abs(v)).toFixed(2));
-  });
-}
-function vecFor(i, withPos, refined) {
-  var t = i === 6 ? NEXT : TOKS[i];
-  var b = EMB[t.t].slice();
-  if (withPos) b = b.map(function(v, k){ return v + POS[i][k]; });
-  if (refined) b = b.map(function(v, k){ var r = rng(i*13+k+5)(); return Math.max(-1, Math.min(1, v*0.5 + r*0.6)); });
-  return b;
-}
-function vis(name, state) {
-  var g = G[name];
-  // dimmed parts stay readable against the dark panel
-  g.style.opacity = state === 'on' ? 1 : state === 'dim' ? 0.34 : 0;
-  g.style.pointerEvents = state === 'off' ? 'none' : '';
-}
-
-function drawStage(s) {
-  var st = STAGES[s];
-  for (var k in st.v) vis(k, st.v[k]);
-  gAtt.style.opacity = st.att === 'dim' ? 0.25 : 1;
-  gFF.style.opacity = st.ff === 'dim' ? 0.25 : 1;
-  gStack.style.opacity = st.stack ? 1 : 0;
-  layerCount.style.opacity = st.stack ? 1 : 0;
-
-  var grow = !!st.grow;
-  sentA.innerHTML = '';
-  var words = grow ? 'I paid the money into the bank ' : 'I paid the money into the ';
-  el('tspan', {}, sentA, words);
-  el('tspan', {'class':'t-blank'}, sentA, '___');
-  tokEls.forEach(function(g, i){ g.style.opacity = i < 6 || grow ? 1 : 0; });
-  for (var i = 0; i < 7; i++) { vecCells[i].g.style.opacity = i < 6 || grow ? 1 : 0; setVec(i, vecFor(i, !!st.withPos, !!st.refined)); }
-  posEls.forEach(function(g, i){ g.style.opacity = i < 6 || grow ? 1 : 0; });
-  counter.textContent = st.counter || '';
-
-  var P = st.probs || P1;
-  bars.forEach(function(b, i){ b.lab.textContent = P[i][0]; b.b.setAttribute('width', (380*P[i][1]).toFixed(1)); b.pct.textContent = Math.round(P[i][1]*100) + '%'; });
-
-  svg.classList.remove('sweeping'); void svg.getBoundingClientRect();
-  if (st.sweep) svg.classList.add('sweeping');
-  G.train.classList.toggle('sparkle', st.v.train === 'on');
-  gB.classList.toggle('sparkle', s === 0);
-}
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ===================================================================
-   NARRATIVE
+   DATA
    =================================================================== */
-var STAGES = [
-  {label:'The whole job', title:'One job: guess the next piece',
-   body:'<p>An LLM takes some text and gives back one thing: a guess for what comes next.</p><p>Here the text is "I paid the money into the". Most people would guess "bank", and so does the model. To write a whole answer it makes this guess again and again, one piece at a time.</p><p class="aside">Everything else in this primer happens inside the box.</p>',
-   terms:['weights'],
-   v:{sent:'on', bb:'on', probs:'on', tok:'off', vec:'off', pos:'off', layer:'off', out:'off', train:'off'}, probs:P1},
-  {label:'Stage 1: Tokenisation', title:'Text becomes tokens',
-   body:'<p>The model can\'t read letters. A tokeniser cuts the text into pieces from a fixed vocabulary, usually 50,000 to 200,000 entries. Each piece is a token, and each token is really just a number, its ID.</p><p>Common words are one token. Rarer words are split: "flowerbed" becomes <code>_flower</code> + <code>bed</code>. The leading space is part of the token (shown as _), so <code>_the</code> and <code>the</code> are different tokens.</p><p class="aside">From here on the model only sees the numbers.</p>',
-   terms:['token','tokeniser','vocabulary'],
-   v:{sent:'dim', tok:'on', vec:'off', pos:'off', layer:'off', out:'off', probs:'off', bb:'off', train:'off'}},
-  {label:'Stage 2: Embedding', title:'Tokens become vectors',
-   body:'<p>Each token ID picks one row from a big table, the embedding table. A row is a vector: a list of a few thousand numbers.</p><p>Think of each number as a score on one dimension of meaning. Similar words get similar lists, so they sit close together on a map of meaning. <a href="dimensions-of-meaning/index.html">Dimensions of Meaning</a> shows this in 3D.</p><p class="aside">Both <code>_the</code> tokens get exactly the same vector. Nothing yet says which is which.</p>',
-   terms:['embedding','vector'],
-   v:{sent:'dim', tok:'dim', vec:'on', pos:'off', layer:'off', out:'off', probs:'off', bb:'off', train:'off'}},
-  {label:'Stage 3: Position', title:'Word order is added',
-   body:'<p>"Dog bites man" and "man bites dog" use the same tokens. To tell them apart, each vector gets information about where it sits: 1st, 2nd, 3rd and so on.</p><p>Now the two <code>_the</code> vectors are slightly different, because one is 3rd and the other is 6th.</p><p class="aside">Most modern models add position inside the attention step instead of up front. The effect is the same: the model knows the order.</p>',
-   terms:['position'],
-   v:{sent:'dim', tok:'dim', vec:'on', pos:'on', layer:'off', out:'off', probs:'off', bb:'off', train:'off'}, withPos:true},
-  {label:'Stage 4: Attention', title:'Each token looks back at the others',
-   body:'<p>This is the step that makes transformers work. Each token asks a question, every earlier token offers a label, and where question and label match well, information flows across.</p><p>Here the last <code>_the</code> pays most attention to <code>_money</code> and <code>_paid</code>, and almost none to <code>I</code>. What it gathers is added to its own vector, so it now carries "money is going somewhere".</p><p class="aside">Tokens only look backwards, never at what comes after. Papers call the question the query, the label the key, and what gets passed the value. A layer runs many of these at once (heads), each looking for different links.</p>',
-   terms:['attention','qkv','head'],
-   v:{sent:'dim', tok:'dim', vec:'dim', pos:'dim', layer:'on', out:'off', probs:'off', bb:'off', train:'off'}, att:'on', ff:'dim', withPos:true},
-  {label:'Stage 5: Feed-forward', title:'Each token thinks on its own',
-   body:'<p>Next, each vector goes through a small neural network on its own, with no looking around. This is where much of what the model learned is stored: facts, associations, patterns.</p><p>A vector carrying "money going into something" comes out nudged towards "a place that holds money".</p><p class="aside">Attention moves information between tokens. Feed-forward works on what each token now holds.</p>',
-   terms:['feedforward'],
-   v:{sent:'dim', tok:'dim', vec:'dim', pos:'dim', layer:'on', out:'off', probs:'off', bb:'off', train:'off'}, att:'dim', ff:'on', withPos:true},
-  {label:'Stage 6: Layers', title:'Repeat, dozens of times',
-   body:'<p>Attention plus feed-forward is one layer. Models stack many: 32 in a typical 7B model, over 100 in the largest. Each layer takes the vectors the last one produced and refines them.</p><p>One trip through every layer is one <b>forward pass</b>.</p><p class="aside">The vectors never turn back into words in the middle. They stay lists of numbers the whole way down. Early layers tend to handle grammar and word pieces, later ones meaning.</p>',
-   terms:['layer','forwardpass'],
-   v:{sent:'dim', tok:'on', vec:'on', pos:'on', layer:'on', out:'off', probs:'off', bb:'off', train:'off'}, att:'on', ff:'on', stack:true, sweep:true, withPos:true, refined:true, counter:'forward passes: 1'},
-  {label:'Stage 7: Output', title:'The last vector becomes a guess',
-   body:'<p>Only the last token\'s vector is used for the guess. The output layer compares it with every token in the vocabulary and gives each one a score.</p><p>Softmax turns the scores into probabilities that add up to 100%. <code>_bank</code> gets 62%, <code>_account</code> 18%, and the rest share what\'s left.</p>',
-   terms:['logits','softmax'],
-   v:{sent:'dim', tok:'dim', vec:'dim', pos:'dim', layer:'dim', out:'on', probs:'on', bb:'off', train:'off'}, att:'on', ff:'on', stack:true, withPos:true, refined:true, probs:P1, counter:'forward passes: 1'},
-  {label:'Stage 8: Pick and repeat', title:'One token at a time',
-   body:'<p>The model picks a token, usually a likely one, with some randomness set by the temperature. <code>_bank</code> is added to the text, and the whole forward pass runs again to guess the token after it.</p><p>A 500-token answer takes 500 forward passes. That\'s why answers stream in word by word.</p><p class="aside">Work done for earlier tokens is kept in a cache, so each new pass mostly computes the new token. Attention still has to look back over all of them.</p>',
-   terms:['temperature','kvcache'],
-   v:{sent:'on', tok:'on', vec:'dim', pos:'dim', layer:'dim', out:'dim', probs:'on', bb:'off', train:'off'}, att:'dim', ff:'dim', stack:true, sweep:true, withPos:true, refined:true, grow:true, probs:P2, counter:'forward passes: 2'},
-  {label:'Where the numbers come from', title:'Training sets the weights',
-   body:'<p>Every table and layer above is filled with numbers called weights, billions of them. Training sets them: show the model huge amounts of text, have it guess each next token, and nudge every weight a little towards the right answer. Repeat trillions of times.</p><p>After training the weights are fixed. When you chat with a model it only runs forward passes. It isn\'t learning from the conversation.</p>',
-   terms:['weights','training'],
-   v:{sent:'dim', tok:'dim', vec:'on', pos:'dim', layer:'on', out:'on', probs:'dim', bb:'off', train:'on'}, att:'on', ff:'on', stack:true, withPos:true, refined:true, probs:P1},
-  {label:'Recap', title:'The whole pipeline',
-   body:'<p>Text to tokens, tokens to vectors (plus position), then layers of attention and feed-forward, then probabilities. Pick one, repeat.</p><p>Two costs follow from this. Every token is a trip through every layer. And attention compares each token with all earlier ones, so its work grows with the square of the length: twice the text, four times the attention.</p><p>That\'s why <a href="byte-models/index.html">byte models</a> group bytes into patches, and why a <a href="decision-models/index.html">decision model</a> that answers in a single pass behaves so differently.</p>',
-   terms:['contextwindow'],
-   v:{sent:'on', tok:'on', vec:'on', pos:'on', layer:'on', out:'on', probs:'on', bb:'off', train:'off'}, att:'on', ff:'on', stack:true, withPos:true, refined:false, probs:P1, counter:'forward passes: 1'}
+
+const WORDS = [
+  { name: 'Chicken',  animal: 8, food: 9, abs: 3, color: 0xffb74d, cssClass: 'word-chicken' },
+  { name: 'Salmon',   animal: 7, food: 8, abs: 1, color: 0xef5350, cssClass: 'word-salmon' },
+  { name: 'Dog',      animal: 9, food: 2, abs: 1, color: 0x42a5f5, cssClass: 'word-dog' },
+  { name: 'Freedom',  animal: 1, food: 1, abs: 9, color: 0xab47bc, cssClass: 'word-freedom' },
+  { name: 'Cookbook',  animal: 1, food: 8, abs: 3, color: 0x66bb6a, cssClass: 'word-cookbook' },
 ];
 
-var GLOSS = {
-  token: ['Token', 'A piece of text from the model\'s vocabulary: a word, part of a word, or punctuation. The model reads and writes tokens, not letters.'],
-  tokeniser: ['Tokeniser', 'The fixed rulebook that cuts text into tokens and turns each into its ID number. It\'s set before training and never changes.'],
-  vocabulary: ['Vocabulary', 'Every token the model knows, usually 50,000 to 200,000. Anything else is built from smaller pieces.'],
-  embedding: ['Embedding', 'The table that turns each token ID into a vector. One row per token in the vocabulary, learned in training.'],
-  vector: ['Vector', 'A list of numbers, a few thousand long. You can think of it as a point on a map of meaning. Similar meanings, nearby points.'],
-  position: ['Position', 'Information about where each token sits in the text, so word order counts.'],
-  attention: ['Attention', 'The step where each token looks back at earlier tokens and pulls in what\'s relevant to it.'],
-  qkv: ['Query, key, value', 'The three parts of attention. Query: what a token is looking for. Key: what a token has to offer. Value: what gets passed along when they match.'],
-  head: ['Attention head', 'One attention pattern. A layer runs dozens at once, each tuned to different links: grammar, topic, names.'],
-  feedforward: ['Feed-forward', 'A small neural network applied to each token\'s vector on its own. Much of the model\'s stored knowledge lives here.'],
-  layer: ['Layer', 'One round of attention then feed-forward. Models stack dozens.'],
-  forwardpass: ['Forward pass', 'One full trip through every layer. Each new token of output needs one.'],
-  logits: ['Scores (logits)', 'The output layer\'s raw score for every token in the vocabulary. Higher means more likely next.'],
-  softmax: ['Softmax', 'Turns the scores into probabilities that add up to 100%.'],
-  temperature: ['Temperature', 'How adventurous the pick is. Low: almost always the top token. High: less likely tokens get a real chance.'],
-  kvcache: ['Cache (KV cache)', 'Saved work from earlier tokens, so each new forward pass doesn\'t redo everything.'],
-  weights: ['Weights', 'The billions of numbers in the embedding table, the layers and the output layer. They are the model.'],
-  training: ['Training', 'Setting the weights by having the model guess next tokens across huge amounts of text and nudging it towards the right answers.'],
-  contextwindow: ['Context window', 'The most tokens a model can look at in one go. Longer windows cost more, because attention compares every token with the ones before it.']
+const JUMBLED_X = [2, 7, 5, 0, 9];
+
+const SCATTERED_POS = [
+  { x: -7, y: 3, z: -4 },
+  { x: 6, y: -2, z: 5 },
+  { x: -3, y: -4, z: 3 },
+  { x: 5, y: 5, z: -6 },
+  { x: 1, y: -1, z: -2 },
+];
+
+const CLUSTER_POS = [
+  { x: -2, y: 1.5, z: 1 },
+  { x: 2.5, y: -0.5, z: -1.5 },
+  { x: -1, y: -2, z: 2 },
+  { x: 1.5, y: 2, z: -1 },
+  { x: 0, y: -0.5, z: -0.5 },
+];
+
+const AMBIENT_DATA = [
+  { text: 'the',  x: -8, y: 4, z: -6 },
+  { text: 'is',   x: 9, y: -3, z: 3 },
+  { text: 'and',  x: -5, y: -5, z: 7 },
+  { text: 'it',   x: 7, y: 6, z: -4 },
+  { text: 'was',  x: -3, y: -6, z: -5 },
+  { text: 'to',   x: 6, y: 3, z: 5 },
+  { text: 'of',   x: -9, y: -1, z: 2 },
+  { text: 'in',   x: 4, y: -4, z: -7 },
+  { text: 'for',  x: -6, y: 5, z: -1 },
+  { text: 'that', x: 8, y: 1, z: 6 },
+];
+
+/* ===================================================================
+   STAGE DEFINITIONS
+   =================================================================== */
+
+function tag(word) {
+  return `<span class="word-tag ${word.cssClass}">${word.name}</span>`;
+}
+
+const STAGES = [
+  {
+    label: 'Stage 1 of 6',
+    title: 'What is a Large Language Model?',
+    body: `<p>A large language model captures the relationships between words and concepts. This is what lets it answer questions, complete sentences, and generate text.</p>
+           <p>But how do models <strong>understand meaning</strong>?</p>`,
+    getPositions: () => SCATTERED_POS.map(p => ({ x: p.x, y: p.y, z: p.z })),
+    camera: { x: 0, y: 2, z: 28 },
+    target: { x: 0, y: 0, z: 0 },
+    showAxes: [],
+    showAmbient: true,
+  },
+  {
+    label: 'Stage 2 of 6',
+    title: 'Five words',
+    body: `<p>Here are five words: ${WORDS.map(w => tag(w)).join(', ')}.</p>
+           <p>What are the relationships between them? How do we build a model for this?</p>`,
+    getPositions: () => CLUSTER_POS.map(p => ({ x: p.x, y: p.y, z: p.z })),
+    camera: { x: 0, y: 1, z: 20 },
+    target: { x: 0, y: 0, z: 0 },
+    showAxes: [],
+    showAmbient: false,
+  },
+  {
+    label: 'Stage 3 of 6',
+    title: "How 'Animal' is it?",
+    body: `<p>Let's start by scoring each word on a single quality. For example, how <strong>animal</strong> is each word?</p>
+           <p>${tag(WORDS[2])}, ${tag(WORDS[0])} and ${tag(WORDS[1])} all score high on the animal scale. ${tag(WORDS[3])} doesn't seem to have much to do with animals, and a ${tag(WORDS[4])} might have a little.</p>
+           <p>But we can start to see that some words are related. We've created a <em>dimension</em> - on to the second.</p>`,
+    getPositions: () => WORDS.map(w => ({
+      x: w.animal - 5,
+      y: 0,
+      z: 0,
+    })),
+    camera: { x: 0, y: 0, z: 18 },
+    target: { x: 0, y: 0, z: 0 },
+    showAxes: ['animal'],
+  },
+  {
+    label: 'Stage 4 of 6',
+    title: "How 'Food' is it?",
+    body: `<p>Now we add a second dimension: how strongly each word relates to <strong>food</strong>.</p>
+           <p>${tag(WORDS[0])} and ${tag(WORDS[1])} rise high - both are common foods. ${tag(WORDS[4])} also rises - a cookbook is all about food.</p>
+           <p>${tag(WORDS[2])} drops lower on the food axis. ${tag(WORDS[0])} and ${tag(WORDS[4])} are now closer to each other - at least on the food dimension.</p>`,
+    getPositions: () => WORDS.map(w => ({
+      x: w.animal - 5,
+      y: w.food - 5,
+      z: 0,
+    })),
+    camera: { x: 0, y: 0, z: 18 },
+    target: { x: 0, y: 0, z: 0 },
+    showAxes: ['animal', 'food'],
+  },
+  {
+    label: 'Stage 5 of 6',
+    title: "How 'Abstract' is it?",
+    body: `<p>The third dimension captures <strong>abstractness</strong> - is the word a concrete, physical thing, or an abstract concept?</p>
+           <p>${tag(WORDS[3])} leaps forward - it's the most abstract word here. ${tag(WORDS[1])} and ${tag(WORDS[2])} stay near the back - they're concrete things.</p>
+           <p>${tag(WORDS[0])} is also somewhat abstract - we call someone 'chicken' when they're afraid.</p>
+           <p>${tag(WORDS[3])} is now clearly <em>separated</em> from every other word. Three dimensions reveal what one could not.</p>
+           <p>How do we pick these dimensions? Essentially we just guess, do some mathematics to see how good the guess was, then try again. This is what <strong>training</strong> is - we'll talk about that later.</p>`,
+    getPositions: () => WORDS.map(w => ({
+      x: w.animal - 5,
+      y: w.food - 5,
+      z: w.abs - 5,
+    })),
+    camera: { x: 12, y: 8, z: 12 },
+    target: { x: 0, y: 0, z: 0 },
+    showAxes: ['animal', 'food', 'abstractness'],
+  },
+  {
+    label: 'Stage 6 of 6',
+    title: 'More dimensions, richer meaning',
+    body: `<p>Real language models use <strong>thousands of dimensions</strong> - not just three. Models like Claude use many thousands. Each dimension captures a different facet of meaning: sentiment, formality, temporality, and countless others.</p>
+           <p>This is the foundational idea behind a large language model - creating a conceptual space that relates words to each other based on meaning.</p>
+           <p>And real models don't use whole words - they use <em>tokens</em>, pieces of words. How we build these dimensions and work with the words, we'll come to next.</p>`,
+    getPositions: () => WORDS.map(w => ({
+      x: w.animal - 5,
+      y: w.food - 5,
+      z: w.abs - 5,
+    })),
+    camera: { x: 10, y: 7, z: 10 },
+    target: { x: 0, y: 0, z: 0 },
+    showAxes: ['animal', 'food', 'abstractness'],
+    showConnections: true,
+  },
+];
+
+/* ===================================================================
+   THREE.JS SETUP
+   =================================================================== */
+
+const vizPanel = document.getElementById('viz-panel');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(vizPanel.clientWidth, vizPanel.clientHeight);
+renderer.setClearColor(0x0a0a0f, 1);
+vizPanel.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0a0a0f, 0.012);
+
+const camera = new THREE.PerspectiveCamera(50, vizPanel.clientWidth / vizPanel.clientHeight, 0.1, 200);
+camera.position.set(0, 2, 28);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 8;
+controls.maxDistance = 40;
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.5;
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(ambientLight);
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+dirLight.position.set(10, 15, 10);
+scene.add(dirLight);
+const pointLight = new THREE.PointLight(0x6666ff, 0.3, 50);
+pointLight.position.set(-5, 5, 5);
+scene.add(pointLight);
+
+const gridHelper = new THREE.GridHelper(20, 20, 0x222233, 0x151520);
+gridHelper.material.transparent = true;
+gridHelper.material.opacity = 0.4;
+scene.add(gridHelper);
+
+/* ===================================================================
+   UTILITIES
+   =================================================================== */
+
+function makeTextSprite(text, color) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 256;
+  canvas.height = 64;
+
+  ctx.font = 'bold 32px Inter, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const metrics = ctx.measureText(text);
+  const pw = metrics.width + 24;
+  const ph = 40;
+  const px = (canvas.width - pw) / 2;
+  const py = (canvas.height - ph) / 2;
+  ctx.fillStyle = 'rgba(10,10,15,0.75)';
+  roundRect(ctx, px, py, pw, ph, 8);
+  ctx.fill();
+
+  const c = new THREE.Color(color);
+  ctx.fillStyle = `rgb(${Math.floor(c.r*255)},${Math.floor(c.g*255)},${Math.floor(c.b*255)})`;
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 1);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(spriteMat);
+  sprite.scale.set(3, 0.75, 1);
+  return sprite;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function makeAxisLabel(text, color) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 256;
+  canvas.height = 48;
+
+  ctx.font = 'bold 24px Inter, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const c = new THREE.Color(color);
+  ctx.fillStyle = `rgba(${Math.floor(c.r*255)},${Math.floor(c.g*255)},${Math.floor(c.b*255)},0.9)`;
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(3.5, 0.65, 1);
+  return sprite;
+}
+
+/* ===================================================================
+   WORD SPHERES & LABELS
+   =================================================================== */
+
+const wordObjects = WORDS.map((w, i) => {
+  const geo = new THREE.SphereGeometry(0.35, 32, 32);
+  const mat = new THREE.MeshStandardMaterial({
+    color: w.color,
+    emissive: w.color,
+    emissiveIntensity: 0.35,
+    roughness: 0.3,
+    metalness: 0.1,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+
+  const glowGeo = new THREE.SphereGeometry(0.55, 32, 32);
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: w.color,
+    transparent: true,
+    opacity: 0.12,
+  });
+  const glow = new THREE.Mesh(glowGeo, glowMat);
+  mesh.add(glow);
+
+  scene.add(mesh);
+
+  const label = makeTextSprite(w.name, w.color);
+  scene.add(label);
+
+  return { mesh, label, glow, targetPos: new THREE.Vector3() };
+});
+
+/* ===================================================================
+   AMBIENT WORD SPRITES (intro stages)
+   =================================================================== */
+
+const ambientGroup = new THREE.Group();
+scene.add(ambientGroup);
+
+const ambientSprites = AMBIENT_DATA.map(d => {
+  const sprite = makeTextSprite(d.text, 0x667788);
+  sprite.scale.set(2.2, 0.55, 1);
+  sprite.position.set(d.x, d.y, d.z);
+  sprite.material.opacity = 0;
+  sprite.userData.baseY = d.y;
+  ambientGroup.add(sprite);
+  return sprite;
+});
+
+/* ===================================================================
+   AXES
+   =================================================================== */
+
+const axisGroup = new THREE.Group();
+scene.add(axisGroup);
+
+const AXIS_LEN = 6;
+const AXIS_DEFS = {
+  animal: {
+    dir: new THREE.Vector3(1, 0, 0),
+    color: 0x42a5f5,
+    labelText: 'Animal',
+    labelOffset: new THREE.Vector3(AXIS_LEN + 1.2, 0, 0),
+  },
+  food: {
+    dir: new THREE.Vector3(0, 1, 0),
+    color: 0xffb74d,
+    labelText: 'Food',
+    labelOffset: new THREE.Vector3(0, AXIS_LEN + 1.2, 0),
+  },
+  abstractness: {
+    dir: new THREE.Vector3(0, 0, 1),
+    color: 0xab47bc,
+    labelText: 'Abstractness',
+    labelOffset: new THREE.Vector3(0, 0, AXIS_LEN + 1.2),
+  },
 };
+
+const axisObjects = {};
+
+Object.entries(AXIS_DEFS).forEach(([key, def]) => {
+  const points = [
+    def.dir.clone().multiplyScalar(-AXIS_LEN),
+    def.dir.clone().multiplyScalar(AXIS_LEN),
+  ];
+  const geo = new THREE.BufferGeometry().setFromPoints(points);
+  const mat = new THREE.LineBasicMaterial({ color: def.color, transparent: true, opacity: 0 });
+  const line = new THREE.Line(geo, mat);
+  axisGroup.add(line);
+
+  const coneGeo = new THREE.ConeGeometry(0.12, 0.4, 8);
+  const coneMat = new THREE.MeshBasicMaterial({ color: def.color, transparent: true, opacity: 0 });
+  const cone = new THREE.Mesh(coneGeo, coneMat);
+  cone.position.copy(def.dir.clone().multiplyScalar(AXIS_LEN));
+  if (key === 'animal') cone.rotation.z = -Math.PI / 2;
+  else if (key === 'food') cone.rotation.z = 0;
+  else if (key === 'abstractness') cone.rotation.x = Math.PI / 2;
+  axisGroup.add(cone);
+
+  const label = makeAxisLabel(def.labelText, def.color);
+  label.position.copy(def.labelOffset);
+  label.material.opacity = 0;
+  axisGroup.add(label);
+
+  axisObjects[key] = { line, cone, label, targetOpacity: 0 };
+});
+
+/* ===================================================================
+   CONNECTION LINES (last stage)
+   =================================================================== */
+
+const connectionGroup = new THREE.Group();
+scene.add(connectionGroup);
+let connectionLines = [];
+
+function buildConnections() {
+  connectionLines.forEach(l => connectionGroup.remove(l));
+  connectionLines = [];
+
+  const positions = STAGES[STAGES.length - 1].getPositions();
+  for (let i = 0; i < WORDS.length; i++) {
+    for (let j = i + 1; j < WORDS.length; j++) {
+      const pi = positions[i];
+      const pj = positions[j];
+      const dist = Math.sqrt((pi.x-pj.x)**2 + (pi.y-pj.y)**2 + (pi.z-pj.z)**2);
+      const alpha = Math.max(0, 1 - dist / 10) * 0.35;
+      if (alpha < 0.02) continue;
+
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(pi.x, pi.y, pi.z),
+        new THREE.Vector3(pj.x, pj.y, pj.z),
+      ]);
+
+      const ci = new THREE.Color(WORDS[i].color);
+      const cj = new THREE.Color(WORDS[j].color);
+      const midColor = ci.clone().lerp(cj, 0.5);
+
+      const mat = new THREE.LineBasicMaterial({
+        color: midColor,
+        transparent: true,
+        opacity: 0,
+      });
+      const line = new THREE.Line(geo, mat);
+      line.userData.targetOpacity = alpha;
+      connectionGroup.add(line);
+      connectionLines.push(line);
+    }
+  }
+}
+
+buildConnections();
 
 /* ===================================================================
    STAGE MANAGEMENT
    =================================================================== */
-var currentStage = 0;
 
-var narrativeContent = document.getElementById('narrative-content');
-var btnPrev = document.getElementById('btn-prev');
-var btnNext = document.getElementById('btn-next');
-var progressContainer = document.getElementById('progress');
+let currentStage = 0;
 
-STAGES.forEach(function(_, i){
-  var dot = document.createElement('div');
+const narrativeContent = document.getElementById('narrative-content');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const progressContainer = document.getElementById('progress');
+
+STAGES.forEach((_, i) => {
+  const dot = document.createElement('div');
   dot.className = 'dot' + (i === 0 ? ' active' : '');
-  dot.addEventListener('click', function(){ goToStage(i); });
+  dot.addEventListener('click', () => goToStage(i));
   dot.style.cursor = 'pointer';
   progressContainer.appendChild(dot);
 });
 
-function termsHtml(terms) {
-  if (!terms || !terms.length) return '';
-  return '<div class="terms">New words:' +
-    terms.map(function(t){ return '<button type="button" data-term="' + t + '">' + GLOSS[t][0] + '</button>'; }).join('') +
-    '</div><div class="gloss-def"></div>';
-}
-
 function updateNarrative(stageIdx) {
-  var s = STAGES[stageIdx];
+  const s = STAGES[stageIdx];
   narrativeContent.classList.add('fading');
-  setTimeout(function(){
-    narrativeContent.innerHTML =
-      '<div class="stage-inner">' +
-      '<div class="stage-label">' + s.label + '</div>' +
-      '<h2 class="stage-title">' + s.title + '</h2>' +
-      '<div class="stage-body">' + s.body + '</div>' +
-      termsHtml(s.terms) +
-      '</div>';
+  setTimeout(() => {
+    narrativeContent.innerHTML = `
+      <div class="stage-label">${s.label}</div>
+      <h2 class="stage-title">${s.title}</h2>
+      <div class="stage-body">${s.body}</div>
+    `;
     narrativeContent.classList.remove('fading');
-    narrativeContent.scrollTop = 0;
   }, 300);
 }
 
-// One definition open at a time; clicking the open chip closes it
-narrativeContent.addEventListener('click', function(e){
-  var btn = e.target.closest('button[data-term]');
-  if (!btn) return;
-  var def = narrativeContent.querySelector('.gloss-def');
-  var wasOpen = btn.classList.contains('open');
-  narrativeContent.querySelectorAll('.terms button').forEach(function(b){ b.classList.remove('open'); });
-  if (wasOpen) { def.innerHTML = ''; return; }
-  btn.classList.add('open');
-  var g = GLOSS[btn.getAttribute('data-term')];
-  def.innerHTML = '<b>' + g[0] + '.</b> ' + g[1];
-});
-
 function updateProgress(stageIdx) {
-  var dots = progressContainer.querySelectorAll('.dot');
-  dots.forEach(function(d, i){
+  const dots = progressContainer.querySelectorAll('.dot');
+  dots.forEach((d, i) => {
     d.classList.remove('active', 'visited');
     if (i === stageIdx) d.classList.add('active');
     else if (i < stageIdx) d.classList.add('visited');
   });
 }
 
-var NEXT_SVG = '<svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
 function updateButtons(stageIdx) {
   btnPrev.disabled = stageIdx === 0;
-  btnNext.disabled = false;
-  btnNext.innerHTML = (stageIdx === STAGES.length - 1 ? 'Next: Chapter 1 ' : 'Next ') + NEXT_SVG;
+  if (stageIdx === STAGES.length - 1) {
+    btnNext.disabled = false;
+    btnNext.innerHTML = 'Next: Chapter 2 <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
+  } else {
+    btnNext.disabled = false;
+    btnNext.innerHTML = 'Next <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>';
+  }
+}
+
+/* ===================================================================
+   ANIMATION STATE
+   =================================================================== */
+
+const animState = {
+  cameraTarget: new THREE.Vector3(),
+  controlsTarget: new THREE.Vector3(),
+  axisOpacities: { animal: 0, food: 0, abstractness: 0 },
+  showConnections: false,
+  autoRotate: false,
+  showAmbient: true,
+};
+
+function setTargetsForStage(stageIdx) {
+  const s = STAGES[stageIdx];
+  const positions = s.getPositions();
+
+  positions.forEach((p, i) => {
+    wordObjects[i].targetPos.set(p.x, p.y, p.z);
+  });
+
+  animState.cameraTarget.set(s.camera.x, s.camera.y, s.camera.z);
+  animState.controlsTarget.set(s.target.x, s.target.y, s.target.z);
+
+  Object.keys(axisObjects).forEach(key => {
+    axisObjects[key].targetOpacity = s.showAxes.includes(key) ? 0.6 : 0;
+  });
+
+  animState.showConnections = !!s.showConnections;
+  animState.autoRotate = stageIdx >= 4;
+  animState.showAmbient = !!s.showAmbient;
 }
 
 function goToStage(idx) {
   if (idx < 0 || idx >= STAGES.length || idx === currentStage) return;
   currentStage = idx;
-  drawStage(idx);
+  setTargetsForStage(idx);
   updateNarrative(idx);
   updateProgress(idx);
   updateButtons(idx);
 }
 
 // Initialize
-drawStage(0);
+setTargetsForStage(0);
 updateNarrative(0);
 updateProgress(0);
 updateButtons(0);
 
+const initPositions = STAGES[0].getPositions();
+initPositions.forEach((p, i) => {
+  wordObjects[i].mesh.position.set(p.x, p.y, p.z);
+  wordObjects[i].label.position.set(p.x, p.y + 0.8, p.z);
+});
+
 /* ===================================================================
    EVENTS
    =================================================================== */
-btnNext.addEventListener('click', function(){
-  if (currentStage === STAGES.length - 1) { window.location.href = 'dimensions-of-meaning/index.html'; return; }
+
+btnNext.addEventListener('click', () => {
+  if (currentStage === STAGES.length - 1) { window.location.href = 'context/index.html'; return; }
   goToStage(currentStage + 1);
 });
-btnPrev.addEventListener('click', function(){ goToStage(currentStage - 1); });
+btnPrev.addEventListener('click', () => goToStage(currentStage - 1));
 
-document.addEventListener('keydown', function(e){
-  if (e.target.closest && e.target.closest('button[data-term]')) return;
+document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === ' ') {
     e.preventDefault();
     goToStage(currentStage + 1);
@@ -806,6 +830,73 @@ document.addEventListener('keydown', function(e){
     goToStage(currentStage - 1);
   }
 });
+
+window.addEventListener('resize', () => {
+  const w = vizPanel.clientWidth;
+  const h = vizPanel.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+/* ===================================================================
+   RENDER LOOP
+   =================================================================== */
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.getElapsedTime();
+  const lerpSpeed = 2.5 * dt;
+
+  // Lerp word positions
+  wordObjects.forEach((wo, i) => {
+    wo.mesh.position.lerp(wo.targetPos, lerpSpeed);
+    wo.label.position.set(
+      wo.mesh.position.x,
+      wo.mesh.position.y + 0.8,
+      wo.mesh.position.z
+    );
+    wo.mesh.position.y += Math.sin(t * 1.2 + i * 1.7) * 0.003;
+    wo.glow.material.opacity = 0.08 + Math.sin(t * 2 + i * 1.3) * 0.04;
+  });
+
+  // Lerp camera
+  camera.position.lerp(animState.cameraTarget, lerpSpeed * 0.7);
+  controls.target.lerp(animState.controlsTarget, lerpSpeed * 0.7);
+  controls.autoRotate = animState.autoRotate;
+
+  // Lerp axis opacities
+  Object.entries(axisObjects).forEach(([key, ao]) => {
+    const target = ao.targetOpacity;
+    ao.line.material.opacity += (target - ao.line.material.opacity) * lerpSpeed * 1.5;
+    ao.cone.material.opacity = ao.line.material.opacity;
+    ao.label.material.opacity = ao.line.material.opacity;
+  });
+
+  // Connection lines
+  connectionLines.forEach(line => {
+    const target = animState.showConnections ? line.userData.targetOpacity : 0;
+    line.material.opacity += (target - line.material.opacity) * lerpSpeed;
+  });
+
+  // Ambient word sprites
+  const ambientTargetOpacity = animState.showAmbient ? 0.5 : 0;
+  ambientSprites.forEach((sprite, i) => {
+    sprite.material.opacity += (ambientTargetOpacity - sprite.material.opacity) * lerpSpeed;
+    sprite.position.y = sprite.userData.baseY + Math.sin(t * 0.4 + i * 1.9) * 0.3;
+  });
+
+  gridHelper.rotation.y = t * 0.02;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+animate();
+
 </script>
 </body>
 </html>
