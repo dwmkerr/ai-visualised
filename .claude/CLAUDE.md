@@ -25,7 +25,7 @@ Follow the `dwmkerr-toolkit:writing-style` skill for all narrative text. Additio
 ## Publishing
 
 - Pages deploys `main` from the repo root
-- Root `index.html` is the primer "What is an LLM"; chapters live in slug dirs (`dimensions-of-meaning/`, `context/`); sections in `decision-models/`, `byte-models/`
+- Root `index.html` is "What is an LLM" Chapter 1 (the word galaxy); Chapter 2 in `context/`; sections in `decision-models/`, `byte-models/`, `transformer-architecture/` (the How an LLM Works primer)
 - Unpublished chapter prototypes live in `wip/`
 - Only the final page (Byte Models) ends with the "Coming Soon" button + Substack CTA
 - When adding a page: give it the shared header, chain the previous page's last-stage Next button to it, move "Coming Soon" to the new last page

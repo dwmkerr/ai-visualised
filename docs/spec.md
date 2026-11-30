@@ -22,11 +22,11 @@ Each chapter is a self-contained HTML file with:
 ## Architecture
 
 ```
-index.html                        # Primer: How an LLM Works
-dimensions-of-meaning/index.html  # Ch 1: Word embeddings & dimensions
+index.html                        # Ch 1: Word embeddings & dimensions (What is an LLM)
 context/index.html                # Ch 2: How context picks a meaning
 decision-models/index.html        # Section: LLMs vs decision models
 byte-models/index.html            # Section: byte models
+transformer-architecture/index.html  # Section: How an LLM Works primer
 completions/index.html            # Ch 2: From embeddings to next-word prediction
 temperature/index.html            # Ch 3: Temperature parameter
 attention/index.html              # Ch 4: Attention mechanism

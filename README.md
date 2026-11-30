@@ -8,11 +8,11 @@ Interactive visual explainers for AI. Each page is a self-contained, browser-bas
 
 | Section | Page | Status |
 |---------|------|--------|
-| What is an LLM | [Primer: How an LLM Works](index.html) | Draft |
-| What is an LLM | [Ch 1: Dimensions of Meaning](dimensions-of-meaning/index.html) | Published |
+| What is an LLM | [Ch 1: Dimensions of Meaning](index.html) | Published |
 | What is an LLM | [Ch 2: How Context Picks a Meaning](context/index.html) | Draft |
 | Decision Models | [LLMs vs Decision Models](decision-models/index.html) | Draft |
 | Byte Models | [Byte Models](byte-models/index.html) | Draft |
+| Transformer Architecture | [How an LLM Works](transformer-architecture/index.html) | Draft |
 
 Chapter prototypes that are not yet published live in `wip/`.
 
