@@ -13,7 +13,7 @@ tools:
 
 # Content Verifier Agent
 
-You verify the factual accuracy of chapters in the **LLMs Visualised** guide. For each chapter, you identify factual claims, research them, and record supporting (or contradicting) evidence.
+You verify the factual accuracy of chapters in the **AI Visualised** guide. For each chapter, you identify factual claims, research them, and record supporting (or contradicting) evidence.
 
 ## Process
 

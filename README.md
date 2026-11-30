@@ -1,26 +1,20 @@
-# LLMs Visualised
+# AI Visualised
 
-An interactive visual guide to large language models.
+Interactive visual explainers for AI. Each page is a self-contained, browser-based split view: narrative on the left, a visualisation on the right, stepped with Previous/Next or the arrow keys.
 
-Each chapter is a self-contained, browser-based interactive presentation combining 3D visualizations with step-by-step narrative.
+**[View the live site](https://dwmkerr.github.io/ai-visualised/)**
 
-**[View the live site](https://dwmkerr.github.io/llms-visualised/)**
+## Sections
 
-## Chapters
+| Section | Page | Status |
+|---------|------|--------|
+| What is an LLM | [Primer: How an LLM Works](index.html) | Draft |
+| What is an LLM | [Ch 1: Dimensions of Meaning](dimensions-of-meaning/index.html) | Published |
+| What is an LLM | [Ch 2: How Context Picks a Meaning](context/index.html) | Draft |
+| Decision Models | [LLMs vs Decision Models](decision-models/index.html) | Draft |
+| Byte Models | [Byte Models](byte-models/index.html) | Draft |
 
-| # | Chapter | Status |
-|---|---------|--------|
-| 1 | Dimensions of Meaning | Published |
-| 2 | From Embeddings to Completions | Coming soon |
-| 3 | Temperature | Coming soon |
-| 4 | Attention | Coming soon |
-| 5 | One Word at a Time | Coming soon |
-| 6 | The Context Window | Coming soon |
-| 7 | Softmax | Coming soon |
-| 8 | Top-k and Top-p | Coming soon |
-| 9 | Prompt Engineering | Coming soon |
-| 10 | Hallucination | Coming soon |
-| 11 | The Complete Pipeline | Coming soon |
+Chapter prototypes that are not yet published live in `wip/`.
 
 ## Development
 
