@@ -52,15 +52,6 @@
      a long stage would overflow both ends and clip under the branding */
   .stage-inner { margin: auto 0; }
 
-  .stage-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #888;
-    margin-bottom: 1rem;
-  }
-
   .stage-title {
     font-size: 1.9rem;
     font-weight: 700;
@@ -771,48 +762,39 @@ var CHECK = '<svg class="mark" role="img" aria-label="check mark" viewBox="0 0 2
 
 var STAGES = [
   {
-    label: 'Stage 1 of 9',
     title: 'Starting with an LLM',
     body: `<p>We start with a regular LLM. The paper uses <strong>Olmo 3 7B</strong>, which has a regular LLM architecture.</p>`,
   },
   {
-    label: 'Stage 2 of 9',
     title: 'Training (stage 1)',
     body: `<p>Olmo's transformer weights are locked, and a new <strong>encoder</strong> and <strong>decoder</strong> are trained around them to behave like Olmo. The encoder turns bytes into <strong>'patches'</strong> that work like tokens; the decoder turns the output back into bytes.</p>`,
   },
   {
-    label: 'Stage 3 of 9',
     title: 'Training (stage 2)',
     body: `<p>The lock comes off and the encoder, transformer and decoder are all <strong>fine-tuned</strong> together. Both stages used under 1% of the data Olmo was originally trained on.</p>`,
   },
   {
-    label: 'Stage 4 of 9',
     title: 'Tokens and bytes',
     body: `<p>Olmo's tokeniser splits the text into <strong>tokens</strong>, from a vocabulary of about 100K. <strong>Bolmo</strong> uses the <strong>UTF-8 bytes</strong> directly, a vocabulary of just 256 values.</p>`,
   },
   {
-    label: 'Stage 5 of 9',
     title: 'Embedding',
     body: `<p>Olmo looks up one <strong>vector</strong> per token. Bolmo's encoder groups the bytes into patches, looking one byte ahead, and turns each patch into one vector. It is very similar to Olmo's, with a small adjustment that can carry extra nuance from the bytes.</p>`,
   },
   {
-    label: 'Stage 6 of 9',
     title: 'Transformer',
     body: `<p>Back to the regular <strong>transformer</strong>, with attention and feed-forward layers. The byte model's weights carry the small adjustments from fine-tuning.</p>`,
   },
   {
-    label: 'Stage 7 of 9',
     title: 'Output',
     body: `<p>Olmo's <strong>output layer</strong> picks the next token. Bolmo's decoder writes the patch out one byte at a time and decides where it ends, then the transformer runs again. Here Olmo drops the "w"; Bolmo spells it correctly.</p>`,
   },
   {
-    label: 'Stage 8 of 9',
     title: 'Opus 5.5 vs "Flowerbed"',
     body: `<p>So along the way, I was asking for examples of when a byte model would out-perform a regular LLM. To my surprise, and unbridled joy, while <strong>Claude</strong> was explaining, it made a mistake with the spelling of flowerbed real-time.</p>
            <p>The mistake is in the first row: "debrewolf" is the <em>correct</em> reversal, but it is marked ${CROSS} as wrong.</p>`,
   },
   {
-    label: 'Stage 9 of 9',
     title: 'Why frontier models still catch it',
     body: `<p>Models are <strong>statistical constructs</strong>, given the training data when the words "spell backwards" and "flowerbed" are in the input, an output might be more likely to generate "debrewolf" than a <em>misspelled</em> version.</p>
            <p>Frontier models have quite a few techniques they can use to catch issues like this:</p>
@@ -884,7 +866,6 @@ function updateNarrative(stageIdx) {
   setTimeout(function(){
     narrativeContent.innerHTML =
       '<div class="stage-inner">' +
-      '<div class="stage-label">' + s.label + '</div>' +
       '<h2 class="stage-title">' + s.title + '</h2>' +
       '<div class="stage-body">' + s.body + '</div>' +
       '</div>';
