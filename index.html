@@ -48,15 +48,6 @@
     overflow-y: auto;
   }
 
-  .stage-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #888;
-    margin-bottom: 1rem;
-  }
-
   .stage-title {
     font-size: 1.9rem;
     font-weight: 700;
@@ -356,7 +347,6 @@ function tag(word) {
 
 const STAGES = [
   {
-    label: 'Stage 1 of 6',
     title: 'What is a Large Language Model?',
     body: `<p>A large language model captures the relationships between words and concepts. This is what lets it answer questions, complete sentences, and generate text.</p>
            <p>But how do models <strong>understand meaning</strong>?</p>`,
@@ -367,7 +357,6 @@ const STAGES = [
     showAmbient: true,
   },
   {
-    label: 'Stage 2 of 6',
     title: 'Five words',
     body: `<p>Here are five words: ${WORDS.map(w => tag(w)).join(', ')}.</p>
            <p>What are the relationships between them? How do we build a model for this?</p>`,
@@ -378,7 +367,6 @@ const STAGES = [
     showAmbient: false,
   },
   {
-    label: 'Stage 3 of 6',
     title: "How 'Animal' is it?",
     body: `<p>Let's start by scoring each word on a single quality. For example, how <strong>animal</strong> is each word?</p>
            <p>${tag(WORDS[2])}, ${tag(WORDS[0])} and ${tag(WORDS[1])} all score high on the animal scale. ${tag(WORDS[3])} doesn't seem to have much to do with animals, and a ${tag(WORDS[4])} might have a little.</p>
@@ -393,7 +381,6 @@ const STAGES = [
     showAxes: ['animal'],
   },
   {
-    label: 'Stage 4 of 6',
     title: "How 'Food' is it?",
     body: `<p>Now we add a second dimension: how strongly each word relates to <strong>food</strong>.</p>
            <p>${tag(WORDS[0])} and ${tag(WORDS[1])} rise high - both are common foods. ${tag(WORDS[4])} also rises - a cookbook is all about food.</p>
@@ -408,7 +395,6 @@ const STAGES = [
     showAxes: ['animal', 'food'],
   },
   {
-    label: 'Stage 5 of 6',
     title: "How 'Abstract' is it?",
     body: `<p>The third dimension captures <strong>abstractness</strong> - is the word a concrete, physical thing, or an abstract concept?</p>
            <p>${tag(WORDS[3])} leaps forward - it's the most abstract word here. ${tag(WORDS[1])} and ${tag(WORDS[2])} stay near the back - they're concrete things.</p>
@@ -425,7 +411,6 @@ const STAGES = [
     showAxes: ['animal', 'food', 'abstractness'],
   },
   {
-    label: 'Stage 6 of 6',
     title: 'More dimensions, richer meaning',
     body: `<p>Real language models use <strong>thousands of dimensions</strong> - not just three. Models like Claude use many thousands. Each dimension captures a different facet of meaning: sentiment, formality, temporality, and countless others.</p>
            <p>This is the foundational idea behind a large language model - creating a conceptual space that relates words to each other based on meaning.</p>
@@ -729,7 +714,6 @@ function updateNarrative(stageIdx) {
   narrativeContent.classList.add('fading');
   setTimeout(() => {
     narrativeContent.innerHTML = `
-      <div class="stage-label">${s.label}</div>
       <h2 class="stage-title">${s.title}</h2>
       <div class="stage-body">${s.body}</div>
     `;

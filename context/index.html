@@ -52,15 +52,6 @@
      top instead of clipping when it is taller than the panel */
   .stage-inner { margin: auto 0; }
 
-  .stage-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #888;
-    margin-bottom: 1rem;
-  }
-
   .stage-title {
     font-size: 1.9rem;
     font-weight: 700;
@@ -522,7 +513,6 @@ var LOAN=tag('loan','word-loan'), RATE=tag('rate','word-rate'), INTEREST=tag('in
 
 var STAGES = [
   {
-    label: 'Stage 1 of 5',
     title: 'What the model sees',
     from: -1, to: -1,
     body: '<p>Here is the start of a sentence: <em>The loan came with a</em>. A language model reads it one word at a time, then writes what comes next.</p>'+
@@ -530,7 +520,6 @@ var STAGES = [
           '<p>The continuation it will write ends with the word '+INTEREST+'. That word can mean curiosity, or it can mean a charge on borrowed money. Nothing in the word itself says which. So how does the model pick a meaning?</p>'
   },
   {
-    label: 'Stage 2 of 5',
     title: 'One word at a time',
     from: 0, to: 4,
     body: '<p>The model works through the sentence word by word. As each word is read it lights up, then drops into the context row inside the card.</p>'+
@@ -538,7 +527,6 @@ var STAGES = [
           '<p>The blue dots are the model\'s <strong>weights</strong>, the parameters it learned in training. A different handful fires for each word. Those weights light up a region of the word space behind the card, and that region swings overhead so you can read it.</p>'
   },
   {
-    label: 'Stage 3 of 5',
     title: 'Generation begins',
     from: 5, to: 7,
     body: '<p>The input has run out, so now the model writes. Each new word appears below the card, one at a time.</p>'+
@@ -546,7 +534,6 @@ var STAGES = [
           '<p>Watch '+RATE+'. The region it lights is about measurement, but a second region, money, already glows faintly beside it. The sentence is starting to lean.</p>'
   },
   {
-    label: 'Stage 4 of 5',
     title: 'Context picks the meaning',
     from: 8, to: 8,
     body: '<p>Now the model generates '+INTEREST+'. The arrows reach back hardest to '+LOAN+' and '+RATE+'. Those two words matter most in deciding what this word means.</p>'+
@@ -554,7 +541,6 @@ var STAGES = [
           '<p>This is what context does. The same word, with different neighbours, would light a different region.</p>'
   },
   {
-    label: 'Stage 5 of 5',
     title: 'What the field is',
     from: 8, to: 8, hold: true,
     body: '<p>The field behind the card is a slice of the <strong>word space</strong> the model knows: the same kind of space as the dimensions of meaning in <a href="../index.html">Chapter 1</a>, flattened so it can be drawn. Words with similar meanings sit close together, which is why each lit region reads as a theme.</p>'+
@@ -1770,7 +1756,6 @@ function updateNarrative(stageIdx){
   setTimeout(function(){
     narrativeContent.innerHTML =
       '<div class="stage-inner">'+
-      '<div class="stage-label">'+s.label+'</div>'+
       '<h2 class="stage-title">'+s.title+'</h2>'+
       '<div class="stage-body">'+s.body+'</div>'+
       '</div>';

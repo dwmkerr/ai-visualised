@@ -52,15 +52,6 @@
      a long stage would overflow both ends and clip under the branding */
   .stage-inner { margin: auto 0; }
 
-  .stage-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #888;
-    margin-bottom: 1rem;
-  }
-
   .stage-title {
     font-size: 1.9rem;
     font-weight: 700;
@@ -95,41 +86,6 @@
   }
 
   /* Glossary chips: click one to open its definition under the chips */
-  .terms {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: center;
-    font-size: 0.8rem;
-    color: #888;
-    margin-top: 0.4rem;
-  }
-  .terms button {
-    font-family: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #1565c0;
-    background: rgba(66,165,245,0.14);
-    border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 0.15rem 0.55rem;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-  }
-  .terms button:hover { background: rgba(66,165,245,0.24); }
-  .terms button.open { border-color: #1565c0; background: #fff; }
-  .gloss-def {
-    margin-top: 0.7rem;
-    padding: 0.7rem 0.9rem;
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: #444;
-  }
-  .gloss-def b { color: #111; }
-  .gloss-def:empty { display: none; }
 
   /* Branding */
   .branding {
@@ -185,18 +141,6 @@
   }
   .site-nav a:hover { color: #666; }
   .site-nav a.current { color: #666; border-bottom-color: #666; }
-  #source-link {
-    padding: 0 2.5rem 0.9rem;
-    font-size: 0.75rem;
-    color: #999;
-  }
-  #source-link a {
-    color: #888;
-    text-decoration: none;
-    border-bottom: 1px solid #ddd;
-    transition: color 0.2s, border-color 0.2s;
-  }
-  #source-link a:hover { color: #444; border-bottom-color: #888; }
 
   .branding-links {
     display: flex;
@@ -381,7 +325,6 @@
   }
 
   @media (max-width: 800px) {
-    #source-link { padding: 0 1.5rem 0.6rem; }
     body { flex-direction: column; }
     #narrative-panel { width: 100%; height: 45vh; min-width: unset; }
     #viz-panel { height: 55vh; }
@@ -416,7 +359,6 @@
     </div>
   </div>
   <div id="narrative-content"></div>
-  <div id="source-link">Primer. Token IDs, vector values, attention weights and probabilities are illustrative. Layer counts are typical for a 7B model.</div>
   <div id="nav-bar">
     <button class="nav-btn" id="btn-prev" disabled>
       <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
@@ -634,73 +576,40 @@ function drawStage(s) {
    NARRATIVE
    =================================================================== */
 var STAGES = [
-  {label:'The whole job', title:'One job: predict the next piece',
+  {title:'One job: predict the next piece',
    body:'<p>An LLM takes some text and predicts what comes next.</p><p>Here the text is "I paid the money into the". Most people would predict "bank", and so does the model. To write a whole answer, it repeats this process one piece at a time.</p><p class="aside">The rest of this primer explains what happens inside the box.</p>',
-   terms:['weights'],
    v:{sent:'on', bb:'on', probs:'on', tok:'off', vec:'off', pos:'off', layer:'off', out:'off', train:'off'}, probs:P1},
-  {label:'Stage 1: Tokenisation', title:'Text becomes tokens',
+  {title:'Text becomes tokens',
    body:'<p>A tokeniser cuts the text into pieces from a fixed vocabulary, usually 50,000 to 200,000 entries. Each piece is a token, represented by a number called its ID.</p><p>Common words are often one token. Rarer words are split: "flowerbed" becomes <code>_flower</code> + <code>bed</code>. The leading space is part of the token, shown here as _, so <code>_the</code> and <code>the</code> are different tokens.</p><p class="aside">From this point, the model works only with numbers.</p>',
-   terms:['token','tokeniser','vocabulary'],
    v:{sent:'dim', tok:'on', vec:'off', pos:'off', layer:'off', out:'off', probs:'off', bb:'off', train:'off'}},
-  {label:'Stage 2: Embedding', title:'Tokens become vectors',
+  {title:'Tokens become vectors',
    body:'<p>Each token ID selects one row from a large embedding table. Each row is a vector: a list of a few thousand numbers.</p><p>Think of each number as a score along one dimension of meaning. Similar words have similar lists, so they appear close together on a map of meaning. <a href="../index.html">What is an LLM</a> shows this in 3D.</p><p class="aside">Both <code>_the</code> tokens receive the same vector. The model has not yet added their positions.</p>',
-   terms:['embedding','vector'],
    v:{sent:'dim', tok:'dim', vec:'on', pos:'off', layer:'off', out:'off', probs:'off', bb:'off', train:'off'}},
-  {label:'Stage 3: Position', title:'The model adds word order',
+  {title:'The model adds word order',
    body:'<p>"Dog bites man" and "man bites dog" use the same tokens in a different order. Each vector receives information about its position: 1st, 2nd, 3rd and so on.</p><p>The two <code>_the</code> vectors are now slightly different because one is 3rd and the other is 6th.</p><p class="aside">Most modern models add position during attention instead of adding it first. In both cases, the model can use the order of the tokens.</p>',
-   terms:['position'],
    v:{sent:'dim', tok:'dim', vec:'on', pos:'on', layer:'off', out:'off', probs:'off', bb:'off', train:'off'}, withPos:true},
-  {label:'Stage 4: Attention', title:'Each token uses earlier context',
+  {title:'Each token uses earlier context',
    body:'<p>During attention, each token asks a question and every earlier token offers a label. Information passes between tokens when the question and label match.</p><p>Here the last <code>_the</code> pays most attention to <code>_money</code> and <code>_paid</code>, and little attention to <code>I</code>. The information it gathers is added to its vector, which now represents "money is going somewhere".</p><p class="aside">Tokens can use only earlier context. Papers call the question the query, the label the key and the information passed the value. A layer runs many attention heads at once, each looking for different links.</p>',
-   terms:['attention','qkv','head'],
    v:{sent:'dim', tok:'dim', vec:'dim', pos:'dim', layer:'on', out:'off', probs:'off', bb:'off', train:'off'}, att:'on', ff:'dim', withPos:true},
-  {label:'Stage 5: Feed-forward', title:'Each token is processed separately',
+  {title:'Each token is processed separately',
    body:'<p>Next, each vector passes through a small neural network by itself. This network stores much of what the model has learned, including facts, associations and patterns.</p><p>A vector representing "money going into something" shifts towards "a place that holds money".</p><p class="aside">Attention moves information between tokens. The feed-forward network processes the information each token holds.</p>',
-   terms:['feedforward'],
    v:{sent:'dim', tok:'dim', vec:'dim', pos:'dim', layer:'on', out:'off', probs:'off', bb:'off', train:'off'}, att:'dim', ff:'on', withPos:true},
-  {label:'Stage 6: Layers', title:'The process repeats across many layers',
+  {title:'The process repeats across many layers',
    body:'<p>Attention followed by feed-forward processing forms one layer. Models stack many layers: a typical 7B model has 32, while the largest models have over 100. Each layer refines the vectors produced by the previous one.</p><p>One trip through every layer is one <b>forward pass</b>.</p><p class="aside">The vectors remain lists of numbers throughout the layers. Early layers tend to process grammar and word pieces, while later layers tend to process meaning.</p>',
-   terms:['layer','forwardpass'],
    v:{sent:'dim', tok:'on', vec:'on', pos:'on', layer:'on', out:'off', probs:'off', bb:'off', train:'off'}, att:'on', ff:'on', stack:true, sweep:true, withPos:true, refined:true, counter:'forward passes: 1'},
-  {label:'Stage 7: Output', title:'The final vector produces a prediction',
+  {title:'The final vector produces a prediction',
    body:'<p>The model uses only the last token\'s vector for the next prediction. The output layer compares this vector with every token in the vocabulary and gives each token a score.</p><p>Softmax converts the scores into probabilities that add up to 100%. <code>_bank</code> gets 62%, <code>_account</code> gets 18%, and the other tokens share the remainder.</p>',
-   terms:['logits','softmax'],
    v:{sent:'dim', tok:'dim', vec:'dim', pos:'dim', layer:'dim', out:'on', probs:'on', bb:'off', train:'off'}, att:'on', ff:'on', stack:true, withPos:true, refined:true, probs:P1, counter:'forward passes: 1'},
-  {label:'Stage 8: Select and repeat', title:'The model produces one token at a time',
+  {title:'The model produces one token at a time',
    body:'<p>The model selects a token, usually from the more likely options. Temperature controls the amount of randomness. <code>_bank</code> is added to the text, and another forward pass predicts the token after it.</p><p>A 500-token answer requires 500 forward passes. This is why answers stream one piece at a time.</p><p class="aside">A cache stores work from earlier tokens, so each new pass mainly processes the new token. Attention must still consider all the earlier tokens.</p>',
-   terms:['temperature','kvcache'],
    v:{sent:'on', tok:'on', vec:'dim', pos:'dim', layer:'dim', out:'dim', probs:'on', bb:'off', train:'off'}, att:'dim', ff:'dim', stack:true, sweep:true, withPos:true, refined:true, grow:true, probs:P2, counter:'forward passes: 2'},
-  {label:'Where the numbers come from', title:'Training sets the weights',
+  {title:'Training sets the weights',
    body:'<p>The tables and layers contain billions of numbers called weights. Training sets these weights by showing the model large amounts of text, asking it to predict each next token and adjusting every weight slightly towards the correct answer. This process repeats trillions of times.</p><p>After training, the weights are fixed. When you chat with the model, it runs forward passes without learning from the conversation.</p>',
-   terms:['weights','training'],
    v:{sent:'dim', tok:'dim', vec:'on', pos:'dim', layer:'on', out:'on', probs:'dim', bb:'off', train:'on'}, att:'on', ff:'on', stack:true, withPos:true, refined:true, probs:P1},
-  {label:'Recap', title:'The complete pipeline',
+  {title:'The complete pipeline',
    body:'<p>Text becomes tokens. Tokens become vectors with position information. Layers of attention and feed-forward processing refine the vectors, then the output layer produces probabilities. The model selects one token and repeats the process.</p><p>Each token requires a trip through every layer. Attention also compares each token with all earlier tokens, so its work grows with the square of the text length. Doubling the text requires four times as much attention work.</p><p>This cost is why <a href="../byte-models/index.html">byte models</a> group bytes into patches. It also explains why a <a href="../decision-models/index.html">decision model</a> that answers in a single pass behaves differently.</p>',
-   terms:['contextwindow'],
    v:{sent:'on', tok:'on', vec:'on', pos:'on', layer:'on', out:'on', probs:'on', bb:'off', train:'off'}, att:'on', ff:'on', stack:true, withPos:true, refined:false, probs:P1, counter:'forward passes: 1'}
 ];
-
-var GLOSS = {
-  token: ['Token', 'A piece of text from the model\'s vocabulary, such as a word, part of a word or punctuation. The model reads and writes these pieces.'],
-  tokeniser: ['Tokeniser', 'The fixed rules that split text into tokens and convert each token into an ID number. The tokeniser is set before training and does not change.'],
-  vocabulary: ['Vocabulary', 'The complete set of tokens the model knows, usually 50,000 to 200,000. The tokeniser represents other text using smaller pieces.'],
-  embedding: ['Embedding', 'A table that converts each token ID into a vector. It contains one row for every token in the vocabulary and is learned during training.'],
-  vector: ['Vector', 'A list of a few thousand numbers. You can think of it as a point on a map of meaning, where similar meanings tend to be close together.'],
-  position: ['Position', 'Information about where each token appears in the text, allowing the model to use word order.'],
-  attention: ['Attention', 'The step in which each token uses relevant information from earlier tokens.'],
-  qkv: ['Query, key, value', 'The three parts of attention. A query describes what a token seeks. A key describes what another token offers. The value is the information passed when they match.'],
-  head: ['Attention head', 'One attention pattern. A layer runs dozens of heads at once, each tuned to links such as grammar, topic or names.'],
-  feedforward: ['Feed-forward', 'A small neural network that processes each token\'s vector separately. It stores much of the model\'s learned knowledge.'],
-  layer: ['Layer', 'One round of attention followed by feed-forward processing. Models stack dozens of layers.'],
-  forwardpass: ['Forward pass', 'One complete trip through every layer. Each new output token requires one forward pass.'],
-  logits: ['Scores (logits)', 'The output layer\'s raw score for every token in the vocabulary. A higher score means the token is more likely to come next.'],
-  softmax: ['Softmax', 'A calculation that converts scores into probabilities that add up to 100%.'],
-  temperature: ['Temperature', 'A setting that controls randomness when selecting a token. Low values favour the most likely token. High values give less likely tokens a greater chance.'],
-  kvcache: ['Cache (KV cache)', 'Stored work from earlier tokens that prevents each new forward pass from repeating all previous calculations.'],
-  weights: ['Weights', 'The billions of numbers in the embedding table, transformer layers and output layer. Together, they store what the model learned during training.'],
-  training: ['Training', 'The process of setting the weights by asking the model to predict tokens across large amounts of text and adjusting it towards the correct answers.'],
-  contextwindow: ['Context window', 'The maximum number of tokens a model can process at once. Longer windows cost more because attention compares each token with the tokens before it.']
-};
 
 /* ===================================================================
    STAGE MANAGEMENT
@@ -720,23 +629,14 @@ STAGES.forEach(function(_, i){
   progressContainer.appendChild(dot);
 });
 
-function termsHtml(terms) {
-  if (!terms || !terms.length) return '';
-  return '<div class="terms">New words:' +
-    terms.map(function(t){ return '<button type="button" data-term="' + t + '">' + GLOSS[t][0] + '</button>'; }).join('') +
-    '</div><div class="gloss-def"></div>';
-}
-
 function updateNarrative(stageIdx) {
   var s = STAGES[stageIdx];
   narrativeContent.classList.add('fading');
   setTimeout(function(){
     narrativeContent.innerHTML =
       '<div class="stage-inner">' +
-      '<div class="stage-label">' + s.label + '</div>' +
       '<h2 class="stage-title">' + s.title + '</h2>' +
       '<div class="stage-body">' + s.body + '</div>' +
-      termsHtml(s.terms) +
       '</div>';
     narrativeContent.classList.remove('fading');
     narrativeContent.scrollTop = 0;
@@ -744,18 +644,6 @@ function updateNarrative(stageIdx) {
 }
 
 // One definition open at a time; clicking the open chip closes it
-narrativeContent.addEventListener('click', function(e){
-  var btn = e.target.closest('button[data-term]');
-  if (!btn) return;
-  var def = narrativeContent.querySelector('.gloss-def');
-  var wasOpen = btn.classList.contains('open');
-  narrativeContent.querySelectorAll('.terms button').forEach(function(b){ b.classList.remove('open'); });
-  if (wasOpen) { def.innerHTML = ''; return; }
-  btn.classList.add('open');
-  var g = GLOSS[btn.getAttribute('data-term')];
-  def.innerHTML = '<b>' + g[0] + '.</b> ' + g[1];
-});
-
 function updateProgress(stageIdx) {
   var dots = progressContainer.querySelectorAll('.dot');
   dots.forEach(function(d, i){
@@ -797,7 +685,6 @@ btnNext.addEventListener('click', function(){
 btnPrev.addEventListener('click', function(){ goToStage(currentStage - 1); });
 
 document.addEventListener('keydown', function(e){
-  if (e.target.closest && e.target.closest('button[data-term]')) return;
   if (e.key === 'ArrowRight' || e.key === ' ') {
     e.preventDefault();
     goToStage(currentStage + 1);

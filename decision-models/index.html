@@ -52,15 +52,6 @@
      a long stage would overflow both ends and clip under the branding */
   .stage-inner { margin: auto 0; }
 
-  .stage-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #888;
-    margin-bottom: 1rem;
-  }
-
   .stage-title {
     font-size: 1.9rem;
     font-weight: 700;
@@ -957,30 +948,25 @@ return { idle:idle, finish:finish, play:play, emphasiseModels:emphasiseModels };
 
 var STAGES = [
   {
-    label: 'Stage 1 of 5',
     title: 'Completion models vs decision models',
     body: `<p>There are a couple of really important differences between regular LLMs and decision models. The visual puts the same question to both: a <strong>completion model</strong> on the left, a <strong>decision model</strong> on the right.</p>
            <p>The bright text in the two inputs is identical. The faint parts are packaging: prose glue on the left, braces and quotes on the right. Hover over a row and its twin lights up.</p>`,
   },
   {
-    label: 'Stage 2 of 5',
     title: 'LLMs are unstructured, decision models are structured',
     body: `<p>We can try and push LLMs to treat input as structured, but we're relying on the training of the model to respect that (or code that wraps the model and asks it to recreate output again if it seems to not be well structured). This essentially takes effort and overhead if we want to deal with structured data natively.</p>`,
   },
   {
-    label: 'Stage 3 of 5',
     title: 'Character by character, or all in one go',
     body: `<p>With an LLM, even simple output such as a short JSON structure requires prefill plus a forward pass per output token. Decision models are essentially classifiers: the single prefill step produces the <em>entire output</em> (a distribution, which is then serialized to JSON).</p>
            <p>This is also what allows us to 'fan out', which is what makes a model seem like it is making many decisions in parallel (it's still one round through the model, but the input can be complex and represent many requests; the output is still produced in one go).</p>`,
   },
   {
-    label: 'Stage 4 of 5',
     title: 'Forcing structure',
     body: `<p>On the left, we are trying to force a structured approach. Models are well-trained to handle this, but can make mistakes. Conversational models in particular are <em>trained to be conversational</em> and can be noisy. The <span class="hl hl-coda">red line</span> is the model carrying on talking after the answer.</p>
            <p>On the right, we are using native structured data.</p>`,
   },
   {
-    label: 'Stage 5 of 5',
     title: 'Every output token is a forward pass',
     body: `<p>On the left, we see that every output token requires a full forward pass. Even if the output is small there is a lot of work going on. The counters under each side keep score; the counts are approximate.</p>
            <p>On the right, a single prefill step produces the entire response in one go.</p>
@@ -1020,7 +1006,6 @@ function updateNarrative(stageIdx) {
   setTimeout(function(){
     narrativeContent.innerHTML =
       '<div class="stage-inner">' +
-      '<div class="stage-label">' + s.label + '</div>' +
       '<h2 class="stage-title">' + s.title + '</h2>' +
       '<div class="stage-body">' + s.body + '</div>' +
       '</div>';
