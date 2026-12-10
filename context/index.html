@@ -137,6 +137,14 @@
   }
   .site-nav a:hover { color: #666; }
   .site-nav a.current { color: #666; border-bottom-color: #666; }
+  .site-nav { flex-wrap: wrap; row-gap: 0.2rem; }
+  .site-nav a { white-space: nowrap; }
+  .site-nav a.is-draft { display: none; }
+  body.show-drafts .site-nav a.is-draft { display: inline; }
+  .branding-right { display: grid; grid-template-columns: auto auto; column-gap: 0.6rem; row-gap: 0.15rem; justify-items: end; align-items: center; }
+  .drafts-toggle { grid-column: 1 / -1; font-size: 0.7rem; font-weight: 500; color: #ccc; text-decoration: none; letter-spacing: 0.02em; }
+  .drafts-toggle:hover, body.show-drafts .drafts-toggle { color: #999; }
+
   #source-link {
     padding: 0 2.5rem 0.9rem;
     font-size: 0.75rem;
@@ -382,7 +390,7 @@
 <div id="narrative-panel">
   <div class="branding">
     <a href="https://github.com/dwmkerr/ai-visualised" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">AI Visualised</a>
-    <nav class="site-nav"><a href="../index.html" class="current" aria-current="page">What is an LLM</a><a href="../decision-models/index.html">Decision Models <span class="draft">draft</span></a><a href="../byte-models/index.html">Byte Models <span class="draft">draft</span></a><a href="../transformer-architecture/index.html">Transformer Architecture <span class="draft">draft</span></a></nav>
+    <nav class="site-nav"><a href="../index.html" class="current" aria-current="page">What is an LLM</a><a href="../decision-models/index.html" class="is-draft">Decision Models <span class="draft">draft</span></a><a href="../byte-models/index.html" class="is-draft">Byte Models <span class="draft">draft</span></a><a href="../transformer-architecture/index.html" class="is-draft">Transformer Architecture <span class="draft">draft</span></a><a href="../galaxy-of-parameters/index.html" class="is-draft">Galaxy of Parameters <span class="draft">draft</span></a></nav>
   </div>
   <div class="branding-right">
     <a href="https://dwmkerr.com" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">dwmkerr</a>
@@ -397,6 +405,7 @@
         <svg viewBox="0 0 24 24"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>
       </a>
     </div>
+    <a href="#" class="drafts-toggle" title="Show draft visualisations">drafts</a>
   </div>
   <div id="narrative-content"></div>
   <div id="nav-bar">
@@ -1890,6 +1899,14 @@ if(reduced){
   };
   requestAnimationFrame(frame);
 }
+})();
+</script>
+<script>
+// draft pages stay out of the nav until the reader asks for them; the choice is remembered
+(function(){ var key = 'aiv-drafts', body = document.body, t = document.querySelector('.drafts-toggle'), saved = null;
+  try { saved = localStorage.getItem(key); } catch (e) {}
+  if (saved === '1' || document.querySelector('.site-nav a.is-draft.current')) body.classList.add('show-drafts');
+  if (t) t.addEventListener('click', function(e){ e.preventDefault(); var on = !body.classList.contains('show-drafts'); body.classList.toggle('show-drafts', on); try { localStorage.setItem(key, on ? '1' : '0'); } catch (e2) {} });
 })();
 </script>
 </body>
