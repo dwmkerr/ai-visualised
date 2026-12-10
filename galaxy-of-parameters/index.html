@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="../favicon.png">
+<title>A galaxy of parameters</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; width: 100vw; display: flex; background: #0a0a0f; }
+
+  #narrative-panel { width: 40%; min-width: 340px; height: 100vh; background: #fafafa; display: flex; flex-direction: column; position: relative; z-index: 10; box-shadow: 4px 0 30px rgba(0,0,0,0.3); }
+  #narrative-content { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding: 4.5rem 2.5rem 3rem; overflow-y: auto; transition: opacity 0.35s ease; }
+  #narrative-content.fading { opacity: 0; }
+  #narrative-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4.2rem; background: linear-gradient(#fafafa 75%, rgba(250,250,250,0)); z-index: 15; pointer-events: none; }
+  .stage-inner { margin: auto 0; }
+  .stage-title { font-size: 1.9rem; font-weight: 700; color: #111; line-height: 1.25; margin-bottom: 1.2rem; }
+  .stage-body { font-size: 1.05rem; line-height: 1.7; color: #444; }
+  .stage-body p { margin-bottom: 0.9rem; }
+  .stage-body b { color: #111; font-weight: 600; }
+  .stage-body .aside { font-size: 0.95rem; color: #666; border-left: 3px solid #e0e0e0; padding-left: 0.8rem; }
+  .stage-body .hint { font-size: 0.85rem; color: #999; margin-top: 1.4rem; }
+  /* clickable zoom terms */
+  .stage-body .zoom { color: #1565c0; border-bottom: 1px dashed #9ec0ea; cursor: pointer; font-weight: 500; }
+  .stage-body .zoom.on { background: rgba(66,165,245,0.14); border-bottom-style: solid; }
+
+  .branding { position: absolute; top: 1rem; left: 2.5rem; display: flex; flex-direction: column; gap: 0.25rem; z-index: 20; }
+  .branding-name { font-size: 0.8rem; font-weight: 600; color: #666; letter-spacing: 0.04em; }
+  .branding-right { position: absolute; top: 1rem; right: 2.5rem; display: flex; align-items: center; gap: 0.6rem; z-index: 20; }
+  .site-nav .draft { font-weight: 400; color: #bbb; margin-left: 0.2rem; display: inline-block; }
+  .site-nav { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.02em; margin-top: 0.15rem; }
+  .site-nav a { white-space: nowrap; color: #999; text-decoration: none; padding-bottom: 2px; border-bottom: 1px solid transparent; }
+  .site-nav a.current { color: #666; border-bottom-color: #666; }
+  .site-nav a.is-draft { display: none; }
+  body.show-drafts .site-nav a.is-draft { display: inline; }
+  .branding-right { display: grid; grid-template-columns: auto auto; column-gap: 0.6rem; row-gap: 0.15rem; justify-items: end; align-items: center; }
+  .drafts-toggle { grid-column: 1 / -1; font-size: 0.7rem; font-weight: 500; color: #ccc; text-decoration: none; letter-spacing: 0.02em; }
+  .drafts-toggle:hover, body.show-drafts .drafts-toggle { color: #999; }
+
+  .branding-links { display: flex; gap: 0.5rem; }
+  .branding-links a { display: flex; color: #888; }
+  .branding-links svg { width: 14px; height: 14px; fill: currentColor; }
+
+  #nav-bar { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 2.5rem; border-top: 1px solid #e0e0e0; background: #fff; }
+  .nav-btn { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.5rem; border: 2px solid #222; border-radius: 8px; background: #fff; color: #222; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .nav-btn:hover:not(:disabled) { background: #222; color: #fff; }
+  .nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .nav-btn svg { width: 18px; height: 18px; fill: currentColor; }
+  #progress { display: flex; gap: 0.6rem; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #ccc; transition: all 0.35s; }
+  .dot.active { background: #222; transform: scale(1.3); }
+  .dot.visited { background: #888; }
+
+  /* Viz panel: galaxy canvas always present; arch floats above it */
+  #viz-panel { flex: 1; height: 100vh; position: relative; background: #0a0a0f; overflow: hidden; }
+  #stars { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #stars.dragging { cursor: grabbing; }
+  #labels { position: absolute; inset: 0; pointer-events: none; }
+  .lbl { position: absolute; transform: translate(-50%, -150%); font-size: 11px; color: #d6d6e0; white-space: nowrap; letter-spacing: 0.02em; text-shadow: 0 0 6px #0a0a0f, 0 0 3px #0a0a0f; opacity: 0; transition: opacity 0.5s, font-size 0.3s; }
+  .lbl.show { opacity: 0.75; }
+  .lbl.region { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #9a9ab0; }
+  .lbl.hover { opacity: 1; font-weight: 600; font-size: 13px; color: #fff; }
+  .lbl.place { font-size: 12px; color: #e8e8ee; letter-spacing: 0.06em; }
+  .lbl.place.next.show, .lbl.region.next.show { opacity: 1; color: #fff; font-weight: 600; font-size: 14px; text-shadow: 0 0 10px rgba(255,255,255,0.35), 0 0 6px #0a0a0f; }
+  .lbl.place.dim.show, .lbl.region.dim.show { opacity: 0.32; }
+  #path { position: absolute; left: 18px; top: 16px; font-size: 11px; color: #8a8a98; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.7; pointer-events: none; transition: opacity 0.5s; }
+  #path span { display: block; }
+  #path span.here { color: #e8e8ee; }
+  #path span.alt { color: #ffb74d; }
+  .lbl.place::before { content: ''; position: absolute; left: 50%; top: 150%; width: 6px; height: 6px; margin: 6px 0 0 -3px; border: 1px solid #e8e8ee; border-radius: 50%; }
+  .lbl.anchor { font-size: 12px; color: #ffb74d; letter-spacing: 0.08em; text-transform: uppercase; }
+  .lbl.anchor::before { content: ''; position: absolute; left: 50%; top: 150%; width: 14px; height: 14px; margin: 4px 0 0 -7px; border: 1px solid #ffb74d; border-radius: 50%; }
+  #scale { position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); text-align: center; color: #e8e8ee; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+  #scale.show { opacity: 1; }
+  #scale .big { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  #scale .sub { font-size: 0.8rem; color: #8a8a98; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.3rem; }
+  #tip { position: absolute; pointer-events: none; max-width: 250px; background: rgba(21,21,28,0.94); border: 1px solid #2a2a35; border-radius: 6px; padding: 0.5rem 0.7rem; color: #e8e8ee; font-size: 12px; line-height: 1.45; opacity: 0; transition: opacity 0.2s; }
+  #tip b { display: block; font-size: 13px; margin-bottom: 0.1rem; }
+  #tip .path { color: #8a8a98; font-size: 10.5px; letter-spacing: 0.04em; }
+  #tip.show { opacity: 1; }
+
+  #arch { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.9s ease; pointer-events: none; }
+  #arch.hidden { opacity: 0; }
+  #arch svg { width: min(78%, 520px); height: auto; }
+  .blk rect { fill: rgba(21,21,28,0.86); stroke: #3a3a48; stroke-width: 1.3; }
+  .blk .t { fill: #e8e8ee; font-size: 20px; font-weight: 600; font-family: 'Inter', sans-serif; }
+  .blk .s { fill: #8a8a98; font-size: 12px; font-family: 'Inter', sans-serif; letter-spacing: 0.03em; }
+  .blk.blue rect { stroke: #42a5f5; } .blk.violet rect { stroke: #b39ddb; } .blk.amber rect { stroke: #ffb74d; }
+  .blk.dim { opacity: 0.35; }
+
+  /* zoom level control */
+  #zoom-ui { position: absolute; right: 18px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 10.5px; color: #8a8a98; letter-spacing: 0.06em; text-transform: uppercase; transition: opacity 0.5s; }
+  #zoom-ui.hidden { opacity: 0; pointer-events: none; }
+  #zoom-ui .lv span { cursor: pointer; }
+  #zoom-ui .lv { display: flex; gap: 10px; }
+  #zoom-ui .lv span.on { color: #e8e8ee; }
+  #gpu-note { position: absolute; left: 14px; bottom: 12px; font-size: 10px; color: #44445a; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) { .lbl, #arch, #narrative-content { transition: none; } }
+  @media (max-width: 800px) {
+    body { flex-direction: column; }
+    #narrative-panel { width: 100%; height: 45vh; min-width: unset; }
+    #viz-panel { height: 55vh; }
+    #narrative-content { padding: 5rem 1.5rem 1.5rem; }
+    .stage-title { font-size: 1.4rem; }
+    .branding { left: 1.5rem; } .branding-right { right: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="narrative-panel">
+  <div class="branding">
+    <a href="https://github.com/dwmkerr/ai-visualised" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">AI Visualised</a>
+    <nav class="site-nav"><a href="../index.html">What is an LLM</a><a href="../decision-models/index.html" class="is-draft">Decision Models <span class="draft">draft</span></a><a href="../byte-models/index.html" class="is-draft">Byte Models <span class="draft">draft</span></a><a href="../transformer-architecture/index.html" class="is-draft">Transformer Architecture <span class="draft">draft</span></a><a href="../galaxy-of-parameters/index.html" class="current is-draft" aria-current="page">Galaxy of Parameters <span class="draft">draft</span></a></nav>
+  </div>
+  <div class="branding-right">
+    <a href="https://dwmkerr.com" target="_blank" rel="noopener" class="branding-name" style="text-decoration: none; color: inherit;">dwmkerr</a>
+    <div class="branding-links">
+      <a href="https://linkedin.com/in/dwmkerr" target="_blank" rel="noopener" title="LinkedIn"><svg viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+      <a href="https://github.com/dwmkerr/ai-visualised" target="_blank" rel="noopener" title="GitHub"><svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+      <a href="https://dwmkerr.substack.com" target="_blank" rel="noopener" title="Substack"><svg viewBox="0 0 24 24"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg></a>
+    </div>
+    <a href="#" class="drafts-toggle" title="Show draft visualisations">drafts</a>
+  </div>
+  <div id="narrative-content"></div>
+  <div id="nav-bar">
+    <button class="nav-btn" id="btn-prev" disabled><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>Previous</button>
+    <div id="progress"></div>
+    <button class="nav-btn" id="btn-next">Next<svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg></button>
+  </div>
+</div>
+
+<div id="viz-panel">
+  <canvas id="stars"></canvas>
+  <div id="labels"></div>
+  <div id="tip"></div>
+  <div id="arch">
+    <svg viewBox="0 0 520 420" role="img" aria-label="Three blocks: input, transformer, output.">
+      <g class="blk blue"><rect x="60" y="20" width="400" height="104" rx="10"/><text class="t" x="260" y="66" text-anchor="middle">Input</text><text class="s" x="260" y="92" text-anchor="middle">tokens, embeddings</text></g>
+      <g class="blk violet"><rect x="60" y="158" width="400" height="104" rx="10"/><text class="t" x="260" y="204" text-anchor="middle">Transformer</text><text class="s" x="260" y="230" text-anchor="middle">attention, MLP</text></g>
+      <g class="blk amber"><rect x="60" y="296" width="400" height="104" rx="10"/><text class="t" x="260" y="342" text-anchor="middle">Output</text><text class="s" x="260" y="368" text-anchor="middle">unembedding, softmax, sample, repeat</text></g>
+    </svg>
+  </div>
+  <div id="zoom-ui" class="hidden"><div class="lv"><span data-lv="0">galaxy</span><span data-lv="1">arm</span><span data-lv="2">region</span><span data-lv="3">system</span><span data-lv="4">planet</span><span data-lv="5">continent</span><span data-lv="6">city</span></div></div>
+  <div id="scale"><div class="big"></div><div class="sub"></div></div>
+  <div id="path"></div>
+  <div id="gpu-note"></div>
+</div>
+
+<script>
+/* ===================================================================
+   COPY. One paragraph per stage. Each stage names the place the camera
+   flies to. Dave edits this text through the live editor; keep it in
+   single-quoted strings so the editor's escaping stays simple.
+   =================================================================== */
+var PAGE_TITLE = 'A galaxy of parameters';
+var STEPS = [
+  { go: 'galaxy', html: '<p>LLMs are vast multidimensional systems that represent the relationships between words, semantic concepts, and data from training. It is pretty hard to get an idea like this into your head, so I have found the model of a <b>galaxy</b> helps.</p>' },
+  { go: 'nouns', html: '<p><span class="zoom" data-zoom="nouns">Nouns</span> (try clicking this) could be an arm, containing all of the nouns in the training data.</p>' },
+  { go: 'objects', html: '<p><span class="zoom" data-zoom="objects">Objects</span> could be a region.</p>' },
+  { go: 'science', html: '<p><span class="zoom" data-zoom="science">Science-related objects</span> could be a star system.</p>' },
+  { go: 'androids', html: '<p><span class="zoom" data-zoom="androids">Androids</span> could be a planet.</p>' },
+  { go: 'scifi', html: '<p>Androids that are mentioned in <span class="zoom" data-zoom="scifi">science-fiction books</span> could be a continent.</p>' },
+  { go: 'title', html: '<p>Androids mentioned in the title of Philip K Dick\'s book <span class="zoom" data-zoom="title">"Do Androids Dream of Electric Sheep"</span> could be a city (we could go on adding more and more detail).</p>' },
+  { go: 'universe', html: '<p>It gets even more absurdly vast. The title of the book also relates to the verb "dreaming". Now let\'s imagine this city is in a <span class="zoom" data-zoom="universe">parallel universe</span>. In this universe, it is in the galactic arm "Verbs".</p>' },
+  { go: 'multiverse', html: '<p>When people talk about the size of a model, you can imagine things like the number of stars, cities, buildings, rooms, objects, to vast levels of detail - and then <span class="zoom" data-zoom="multiverse">parallel universes</span> relating different meanings.</p>' },
+  { go: 'frontier', html: '<p>[Placeholder] A frontier model such as Llama 3 405B knows 128,256 tokens and places each one in 16,384 dimensions. We have only ever drawn three at a time. There are 733 billion ways to pick three.</p>' }
+];
+
+/* Filler words so hovering any background star gives a word. */
+var FILLER = 'time year people way day man thing woman life child world school state family student group country problem hand part place case week company system programme question work government number night point home water room mother area money story fact month lot right study book eye job word business issue side kind head house service friend father power hour game line end member law car city community name president team minute idea kid body information back parent face others level office door health person art war history party result change morning reason research girl guy moment air teacher force education foot boy age policy process music market sense nation plan college interest death experience effect use class control care field development role effort rate heart drug show leader light voice wife police mind price report decision son view relationship town road arm difference value building action model season society tax director position player record paper space ground form event official matter centre couple site project activity star table need court oil situation cost industry figure street image phone data picture practice piece land product doctor wall patient worker news test movie north love support technology step baby computer type attention door film tree source'.split(' ');
+
+/* ===================================================================
+   GALAXY. Milky Way disc, two major and two minor log-spiral arms.
+   Descent: arm > region (a knot of stars) > system (star, orbits,
+   planets) > planet (shaded sphere) > continent and city (lights on the
+   surface). A parallel universe keeps the city and changes everything
+   around it: the land, the continent, the names, and once you pull
+   back, the galaxy. WebGPU, canvas 2D fallback.
+   =================================================================== */
+(function galaxy(){
+  var canvas = document.getElementById('stars'), labelsEl = document.getElementById('labels'), tip = document.getElementById('tip'), gpuNote = document.getElementById('gpu-note'), scaleEl = document.getElementById('scale'), pathEl = document.getElementById('path');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var seed = 11; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function gauss(){ var u = rnd() || 1e-6, v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function norm(v){ var l = Math.hypot(v[0], v[1], v[2]); return [v[0]/l, v[1]/l, v[2]/l]; }
+  function add(a, b, s){ s = s === undefined ? 1 : s; return [a[0] + b[0]*s, a[1] + b[1]*s, a[2] + b[2]*s]; }
+  function cross(a, b){ return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; }
+
+  // ---- base galaxy -------------------------------------------------
+  var N_BG = 16000;
+  function armTheta(r, arm, phase){ return Math.log(r / 0.12) / 0.32 + arm * Math.PI / 2 + (arm < 2 ? 0 : 0.35) + phase; }
+  function genGalaxy(s, phase){
+    seed = s; var out = new Float32Array(N_BG * 4), warmth = new Float32Array(N_BG);
+    for (var i = 0; i < N_BG; i++) {
+      var x, y, z, warm;
+      if (rnd() < 0.22) { var rb = Math.abs(gauss()) * 0.16, t = rnd() * Math.PI * 2, p = Math.acos(2 * rnd() - 1);
+        x = rb * Math.sin(p) * Math.cos(t); z = rb * Math.sin(p) * Math.sin(t); y = rb * Math.cos(p) * 0.7; warm = 0.85; }
+      else { var arm = Math.floor(rnd() * 4), major = arm < 2, r = 0.12 + Math.pow(rnd(), 0.7) * 1.05;
+        var th = armTheta(r, arm, phase) + gauss() * (major ? 0.11 : 0.16) * (0.4 + r);
+        x = r * Math.cos(th); z = r * Math.sin(th); y = gauss() * 0.025 * (1.2 - r * 0.6); warm = r < 0.35 ? 0.6 : (rnd() < 0.08 ? 0.9 : 0.15); }
+      out[i*4] = x; out[i*4+1] = y; out[i*4+2] = z; out[i*4+3] = 0.35 + rnd() * 0.65; warmth[i] = warm;
+    }
+    return { pos: out, warm: warmth };
+  }
+  function rotY(arr, a){ var c = Math.cos(a), s = Math.sin(a); for (var i = 0; i < arr.length; i += 4) { var x = arr[i], z = arr[i+2]; arr[i] = x * c - z * s; arr[i+2] = x * s + z * c; } }
+
+  // ---- the descent, all in galaxy units ----------------------------
+  var NOUN_ARM = 1;
+  function onArm(r){ var th = armTheta(r, NOUN_ARM, 0); return [r * Math.cos(th), 0.02, r * Math.sin(th)]; }
+  var A = onArm(0.68);
+  var RG = add(A, [0.02, 0.0, 0.025]);                                  // region: a knot in the arm
+  var SY = add(RG, [0.004, 0.0008, -0.003]);                            // star system inside the region
+  var R_STAR = 0.0010, ORBITS = [0.0028, 0.0042, 0.0058, 0.0076, 0.0095], ORB_ANG = [0.4, 2.9, 2.1, 4.6, 1.3];
+  var PLANET_R = [0.00035, 0.0003, 0.0007, 0.00045, 0.0006], PLANET_COL = [[0.75,0.6,0.5],[0.6,0.62,0.7],[0.3,0.4,0.6],[0.8,0.7,0.5],[0.55,0.5,0.75]];
+  var PLANET_NAMES = ['rockets', 'telescopes', 'androids', 'computers', 'lasers'], ANDROID = 2;
+  function planetPos(i){ return add(SY, [ORBITS[i] * Math.cos(ORB_ANG[i]), (i - 2) * 0.00012, ORBITS[i] * Math.sin(ORB_ANG[i])]); }
+  var P = planetPos(ANDROID), PR = PLANET_R[ANDROID];
+  var N_C = norm([0.35, 0.45, -0.82]), N_CITY = norm(add(N_C, [0.07, -0.09, 0.02]));
+  function tilt(n, dx, dy){ var e1 = norm(cross(n, [0, 1, 0])), e2 = cross(n, e1); return norm(add(add(n, e1, dx), e2, dy)); }
+  // siblings: the other things at each level, shown faintly beside the one we descend into
+  var SIB_REGIONS = [{ name: 'people', pos: onArm(0.60) }, { name: 'places', pos: onArm(0.76) }, { name: 'animals', pos: add(onArm(0.72), [-0.03, 0.01, 0.02]) }];
+  var SIB_SYSTEMS = [{ name: 'kitchen objects', pos: add(RG, [0.013, 0.002, 0.007]) }, { name: 'vehicles', pos: add(RG, [-0.011, -0.001, 0.010]) }, { name: 'tools', pos: add(RG, [0.006, 0.001, -0.014]) }];
+  var SIB_CONTS = [{ name: 'android phones', n: tilt(N_C, 0.75, 0.2) }, { name: 'androids in films', n: tilt(N_C, -0.3, 0.7) }, { name: 'androids in research', n: tilt(N_C, -0.55, -0.55) }];
+  var SIB_CITIES = [{ name: 'Blade Runner', n: tilt(N_CITY, 0.11, 0.05) }, { name: 'Westworld', n: tilt(N_CITY, -0.09, 0.09) }, { name: 'I, Robot', n: tilt(N_CITY, -0.1, -0.08) }, { name: 'Data from Star Trek', n: tilt(N_CITY, 0.06, -0.12) }];
+
+  var base = genGalaxy(11, 0);
+  var N_REGION = 1500, N_SIBREG = 400 * SIB_REGIONS.length, N_HALO = 1200, N_ORBIT = ORBITS.length * 72;
+  var N_CONT = 520, N_SIBCONT = 200 * SIB_CONTS.length, N_CITYL = 900, N_SIBCITY = 80 * SIB_CITIES.length;
+  var LOCAL_START = N_BG + N_REGION + N_SIBREG + N_HALO, SURF_START = LOCAL_START + N_ORBIT;
+  var COUNT = SURF_START + N_CONT + N_SIBCONT + N_CITYL + N_SIBCITY;
+  var pos = new Float32Array(COUNT * 4), col = new Float32Array(COUNT * 4);
+  var bgWord = {};
+  function setStar(i, p, bright, warm, size){ pos[i*4] = p[0]; pos[i*4+1] = p[1]; pos[i*4+2] = p[2]; pos[i*4+3] = bright;
+    col[i*4] = 0.62 + warm * 0.36; col[i*4+1] = 0.66 + warm * 0.2; col[i*4+2] = 0.95 - warm * 0.35; col[i*4+3] = size; }
+  for (var i = 0; i < N_BG; i++) { setStar(i, [base.pos[i*4], base.pos[i*4+1], base.pos[i*4+2]], base.pos[i*4+3], base.warm[i], 0.55 + rnd() * 0.9); if (i % 60 === 0) bgWord[i] = FILLER[(i / 60) % FILLER.length]; }
+  var k = N_BG;
+  for (i = 0; i < N_REGION; i++, k++) setStar(k, add(RG, [gauss() * 0.022, gauss() * 0.006, gauss() * 0.022]), 0.4 + rnd() * 0.6, rnd() < 0.2 ? 0.8 : 0.2, 0.5 + rnd() * 0.8);
+  SIB_REGIONS.forEach(function(sr){ for (var j = 0; j < 400; j++, k++) setStar(k, add(sr.pos, [gauss() * 0.016, gauss() * 0.005, gauss() * 0.016]), 0.3 + rnd() * 0.5, 0.2, 0.5 + rnd() * 0.6); });
+  for (i = 0; i < N_HALO; i++, k++) setStar(k, add(SY, [gauss() * 0.02, gauss() * 0.012, gauss() * 0.02]), 0.25 + rnd() * 0.5, rnd() < 0.3 ? 0.7 : 0.1, 0.4 + rnd() * 0.6);
+  ORBITS.forEach(function(r, oi){ for (var j = 0; j < 72; j++, k++) { var a = j / 72 * Math.PI * 2; setStar(k, add(SY, [r * Math.cos(a), (oi - 2) * 0.00012, r * Math.sin(a)]), 0.5, 0.3, 0.5); } });
+  function onSphere(n, spread){ var v = norm([n[0] + gauss() * spread, n[1] + gauss() * spread, n[2] + gauss() * spread]); return add(P, v, PR * 1.002); }
+  function contLights(n, spread, out, off){ for (var j = 0; j < N_CONT; j++) { var p = onSphere(n, spread); out[off + j*4] = p[0]; out[off + j*4+1] = p[1]; out[off + j*4+2] = p[2]; out[off + j*4+3] = 0.3 + rnd() * 0.4; } }
+  var CONT_OFF = k;
+  contLights(N_C, 0.22, pos, k * 4); for (i = 0; i < N_CONT; i++, k++) { col[k*4] = 0.98; col[k*4+1] = 0.84; col[k*4+2] = 0.6; col[k*4+3] = 0.4 + rnd() * 0.4; }
+  SIB_CONTS.forEach(function(sc){ for (var j = 0; j < 200; j++, k++) setStar(k, onSphere(sc.n, 0.14), 0.2 + rnd() * 0.3, 0.85, 0.35 + rnd() * 0.3); });
+  // the city: streets radiating from a bright centre, plus a loose scatter
+  (function city(){ var e1 = norm(cross(N_CITY, [0, 1, 0])), e2 = cross(N_CITY, e1), streets = [];
+    for (var sI = 0; sI < 12; sI++) streets.push(rnd() * Math.PI);
+    for (var j = 0; j < N_CITYL; j++, k++) { var dx, dy;
+      if (j < N_CITYL * 0.65) { var ang = streets[j % 12], t = (rnd() - 0.5) * 0.09 * (0.6 + rnd()); dx = Math.cos(ang) * t + gauss() * 0.0015; dy = Math.sin(ang) * t + gauss() * 0.0015; }
+      else { dx = gauss() * 0.02; dy = gauss() * 0.02; }
+      var n = norm(add(add(N_CITY, e1, dx), e2, dy)), near = Math.exp(-(dx*dx + dy*dy) / 0.0012);
+      setStar(k, add(P, n, PR * 1.002), 0.5 + near * 0.8 + rnd() * 0.3, 0.95, 0.5 + near * 0.8 + rnd() * 0.4); } })();
+  SIB_CITIES.forEach(function(sc){ for (var j = 0; j < 80; j++, k++) setStar(k, onSphere(sc.n, 0.012), 0.5 + rnd() * 0.4, 0.95, 0.5 + rnd() * 0.5); });
+
+  // spheres: the system's star, sibling system stars, five planets, and the city glow. xyz + R, rgb + kind (1 star, 0 planet, 2 the android planet, 3 glow)
+  var SPH = [[SY[0], SY[1], SY[2], R_STAR, 1.0, 0.92, 0.75, 1]];
+  SIB_SYSTEMS.forEach(function(ss){ SPH.push([ss.pos[0], ss.pos[1], ss.pos[2], 0.0006, 0.85, 0.9, 1.0, 1]); });
+  ORBITS.forEach(function(_, i){ var q = planetPos(i), c = PLANET_COL[i]; SPH.push([q[0], q[1], q[2], PLANET_R[i], c[0], c[1], c[2], i === ANDROID ? 2 : 0]); });
+  var CG = add(P, N_CITY, PR * 1.003); SPH.push([CG[0], CG[1], CG[2], PR * 0.07, 1.0, 0.72, 0.35, 3]);
+  var sph = new Float32Array([].concat.apply([], SPH));
+
+  // ---- parallel universes ------------------------------------------
+  // each universe keeps the city and renames the path above it; the galaxy is regenerated so an arm runs through the city
+  var angA = Math.atan2(SY[2], SY[0]), rAnch = Math.hypot(SY[0], SY[2]);
+  var CHAINS = [
+    ['nouns', 'objects', 'science-related objects', 'androids', 'science-fiction androids'],
+    ['verbs', 'states of mind', 'dreaming', 'dreams about machines', 'dreams in fiction'],
+    ['science fiction', 'novels', 'novels of the 1960s', 'Philip K Dick', 'his titles'],
+    ['electric things', 'electric animals', 'electric sheep', 'imaginary sheep', 'sheep in titles'],
+    ['questions', 'questions as titles', 'questions about machines', 'do machines dream', 'famous versions'],
+    ['things that sleep', 'sleepers', 'sleepers that dream', 'machines that sleep', 'machines in stories']
+  ];
+  var POOL = ['qualities', 'function words', 'places', 'numbers', 'feelings', 'times', 'people', 'colours'];
+  var UNIVERSES = [{ pos: base.pos, arms: ['qualities', 'nouns', 'function words', 'verbs'], phase: 0, delta: 0, chain: CHAINS[0], surf: pos.slice(CONT_OFF * 4, (CONT_OFF + N_CONT) * 4) }];
+  for (var u = 1; u < CHAINS.length; u++) (function(u){
+    var phase = u * 0.9, g = genGalaxy(101 + u * 37, phase), delta = angA - armTheta(rAnch, 0, phase);
+    rotY(g.pos, delta);
+    var others = POOL.slice(u * 2 % POOL.length).concat(POOL).slice(0, 3);
+    var surf = new Float32Array(N_CONT * 4); contLights(tilt(N_C, (rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.3), 0.14 + rnd() * 0.16, surf, 0);
+    UNIVERSES.push({ pos: g.pos, arms: [CHAINS[u][0]].concat(others), phase: phase, delta: delta, chain: CHAINS[u], surf: surf });
+  })(u);
+  function armLabelPos(uni, arm){ var th = armTheta(0.5, arm, uni.phase) + uni.delta; return [0.5 * Math.cos(th), 0.01, 0.5 * Math.sin(th)]; }
+  var universe = 0, prevUniverse = 0, morph = 0, morphing = false, cycling = false, cycleT = 0, universeNext = -1, universeMode = false;
+
+  // ---- places and labels -------------------------------------------
+  var PLACES = {
+    galaxy:  { level: 0, target: [0, 0, 0], dist: 1.0 },
+    nouns:   { level: 1, target: A, dist: 0.45 },
+    objects: { level: 2, target: RG, dist: 0.08, name: 'objects' },
+    science: { level: 3, target: SY, dist: 0.0125, name: 'science-related objects' },
+    androids:{ level: 4, target: P, dist: 0.00115, name: 'androids', face: N_C },
+    scifi:   { level: 5, target: add(P, N_C, PR), dist: 0.0006, name: 'science-fiction androids', face: N_C, surface: true },
+    title:   { level: 6, target: add(P, N_CITY, PR), dist: 0.00018, name: 'Do Androids Dream of Electric Sheep', face: N_CITY, surface: true },
+    universe:   { level: 6, target: add(P, N_CITY, PR), dist: 0.00018, face: N_CITY, universe: 1 },
+    multiverse: { level: 6, target: add(P, N_CITY, PR), dist: 0.00018, face: N_CITY, cycle: true },
+    frontier:   { level: 0, target: [0, 0, 0], dist: 1.0, cycle: true, scale: true }
+  };
+  var LEVEL_KEY = ['galaxy', 'nouns', 'objects', 'science', 'androids', 'scifi', 'title'];
+  function mkLabel(cls, text){ var d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text; labelsEl.appendChild(d); return d; }
+  var armLabels = [0, 1, 2, 3].map(function(){ return mkLabel('region', ''); });
+  var placeLabels = ['objects', 'science', 'androids', 'scifi', 'title'].map(function(key){ return { key: key, level: PLACES[key].level, el: mkLabel('place', PLACES[key].name), target: PLACES[key].target, face: PLACES[key].face, surface: PLACES[key].surface }; });
+  var sibLabels = [];
+  SIB_REGIONS.forEach(function(s){ sibLabels.push({ level: 2, el: mkLabel('place dim', s.name), target: s.pos }); });
+  SIB_SYSTEMS.forEach(function(s){ sibLabels.push({ level: 3, el: mkLabel('place dim', s.name), target: s.pos }); });
+  PLANET_NAMES.forEach(function(n, i){ if (i !== ANDROID) sibLabels.push({ level: 4, el: mkLabel('place dim', n), target: planetPos(i) }); });
+  SIB_CONTS.forEach(function(s){ sibLabels.push({ level: 5, el: mkLabel('place dim', s.name), target: add(P, s.n, PR), face: s.n, surface: true }); });
+  SIB_CITIES.forEach(function(s){ sibLabels.push({ level: 6, el: mkLabel('place dim', s.name), target: add(P, s.n, PR), face: s.n, surface: true }); });
+  var anchorLabel = mkLabel('anchor', 'the city');
+
+  // ---- camera --------------------------------------------------------
+  // distance is eased in log space so a zoom from 1.0 to 0.0002 moves at a steady visual pace
+  var cam = { yaw: 0.6, pitch: 0.61, ldist: 0, tx: 0, ty: 0, tz: 0 }, goal = { yaw: 0.6, pitch: 0.61, ldist: 0, tx: 0, ty: 0, tz: 0 };
+  var spin = 0, spinOn = true, facing = false, level = 0, alpha = 1, alphaGoal = 1, localAlpha = 0, time = 0;
+  var W = 1, H = 1, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resize(){ W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr); }
+  window.addEventListener('resize', resize); resize();
+  function dist(){ return Math.exp(cam.ldist); }
+  function rot(x, y, z){ var yaw = cam.yaw + spin, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    var x1 = x * cy + z * sy, z1 = -x * sy + z * cy; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; }
+  function project(x, y, z){ var r = rot(x - cam.tx, y - cam.ty, z - cam.tz), ds = dist(), d = 2.6 / (2.6 + r[2] * ds) / ds, s = Math.min(W, H) * 0.46;
+    return [W/2 + r[0] * d * s, H * 0.55 - r[1] * d * s, d]; }
+  function faceCamera(n){ goal.pitch = Math.asin(-n[1]); goal.yaw = Math.atan2(n[0], -n[2]) - spin; }
+
+  var mouse = [-1, -1], drag = null;
+  canvas.addEventListener('mousedown', function(e){ drag = [e.clientX, e.clientY, goal.yaw, goal.pitch]; canvas.classList.add('dragging'); });
+  window.addEventListener('mouseup', function(){ drag = null; canvas.classList.remove('dragging'); });
+  window.addEventListener('mousemove', function(e){ var r = canvas.getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; if (drag) { goal.yaw = drag[2] + (e.clientX - drag[0]) * 0.006; goal.pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.006)); } });
+  canvas.addEventListener('mouseleave', function(){ mouse = [-1, -1]; });
+  canvas.addEventListener('wheel', function(e){ e.preventDefault(); goal.ldist = Math.max(Math.log(0.0001), Math.min(Math.log(2.5), goal.ldist + e.deltaY * 0.0015)); }, { passive: false });
+
+  var writeB = null, writeA = null;
+  function startMorph(u){ prevUniverse = universe; universe = u; if (writeB) writeB(UNIVERSES[u]); morph = 0; morphing = true; }
+  function smooth(t){ return t * t * (3 - 2 * t); }
+
+  function placeLabel(l, cls, vis){ var q = project(l.target[0], l.target[1], l.target[2]);
+    if (vis && l.surface) { var n = rot(l.face[0], l.face[1], l.face[2]); if (n[2] > -0.05) vis = false; }
+    if (vis && (q[0] < -40 || q[0] > W + 40 || q[1] < -20 || q[1] > H + 20)) vis = false;
+    l.el.style.left = q[0] + 'px'; l.el.style.top = q[1] + 'px'; l.el.className = 'lbl ' + cls + (vis ? ' show' : ''); }
+  function renderPath(){
+    var chain = UNIVERSES[universe].chain, next = morphing && morph < 0.5 ? UNIVERSES[prevUniverse].chain : chain, n = Math.min(level, 5), html = '';
+    for (var i = 0; i < n; i++) html += '<span' + (universeMode && i < 5 && universe !== 0 ? ' class="alt"' : '') + '>' + next[i] + '</span>';
+    if (level === 6) html += '<span class="here">Do Androids Dream of Electric Sheep</span>';
+    pathEl.innerHTML = html; pathEl.style.opacity = level > 0 ? 1 : 0;
+  }
+
+  var render = null;
+  function frame(){
+    time += 1 / 60; var k = reduce ? 1 : 0.07;
+    if (spinOn && !reduce) spin += 0.0007;
+    ['yaw', 'pitch', 'ldist', 'tx', 'ty', 'tz'].forEach(function(p){ cam[p] += (goal[p] - cam[p]) * k; });
+    alpha += (alphaGoal - alpha) * 0.06;
+    localAlpha += ((level >= 2 ? 1 : 0) - localAlpha) * 0.08;
+    if (morphing) { morph += reduce ? 1 : 0.025; if (morph >= 1) { morph = 0; morphing = false; if (writeA) writeA(UNIVERSES[universe]); } }
+    else if (universeNext >= 0 && universeNext !== universe) { startMorph(universeNext); universeNext = -1; }
+    else if (universeNext === universe) universeNext = -1;
+    else if (cycling) { cycleT += 1 / 60; if (cycleT > 3.2) { cycleT = 0; startMorph(universe % (UNIVERSES.length - 1) + 1); } }
+    var m = morphing ? smooth(morph) : 0, uniA = UNIVERSES[prevUniverse], uniB = UNIVERSES[universe], showArms = level <= 1 && alpha > 0.6;
+    for (var a = 0; a < 4; a++) { var pa = armLabelPos(morphing ? uniA : uniB, a), pb = armLabelPos(uniB, a), q = project(pa[0] + (pb[0] - pa[0]) * m, pa[1], pa[2] + (pb[2] - pa[2]) * m);
+      var el = armLabels[a]; el.textContent = (morphing && m < 0.5 ? uniA : uniB).arms[a]; el.style.left = q[0] + 'px'; el.style.top = q[1] + 'px';
+      var isNext = level === 0 && !universeMode && a === NOUN_ARM;
+      el.className = 'lbl region' + (showArms ? ' show' : '') + (isNext ? ' next' : (level === 0 && !universeMode ? ' dim' : ''));
+      el.style.opacity = showArms ? (isNext ? 1 : (level === 0 && !universeMode ? 0.32 : 0.75)) * (morphing ? Math.abs(m - 0.5) * 2 : 1) : 0; }
+    placeLabels.forEach(function(l){ var vis = (level === l.level || level === l.level - 1) && alpha > 0.6;
+      if (universeMode && universe !== 0 && l.key !== 'title') vis = false;
+      if (l.key === 'title') l.el.textContent = 'Do Androids Dream of Electric Sheep'; else l.el.textContent = universeMode ? UNIVERSES[universe].chain[l.level - 1] : PLACES[l.key].name;
+      placeLabel(l, 'place' + (level === l.level - 1 ? ' next' : ''), vis); });
+    sibLabels.forEach(function(l){ placeLabel(l, 'place dim', level === l.level - 1 && !universeMode && alpha > 0.6); });
+    var qa = project(SY[0], SY[1], SY[2]); anchorLabel.style.left = qa[0] + 'px'; anchorLabel.style.top = qa[1] + 'px'; anchorLabel.className = 'lbl anchor' + (universeMode && level === 0 ? ' show' : '');
+    renderPath();
+    var bestBg = -1;
+    if (mouse[0] >= 0 && level <= 1) { var bs = 100; for (var w in bgWord) { var q2 = project(pos[w*4], pos[w*4+1], pos[w*4+2]); var ex = q2[0] - mouse[0], ey = q2[1] - mouse[1], ee = (ex*ex + ey*ey) / q2[2]; if (ee < bs) { bs = ee; bestBg = +w; } } }
+    if (bestBg >= 0) { var q3 = project(pos[bestBg*4], pos[bestBg*4+1], pos[bestBg*4+2]); tip.innerHTML = '<b>' + bgWord[bestBg] + '</b><div class="path">one of 50,000</div>'; tip.style.left = Math.min(q3[0] + 14, W - 260) + 'px'; tip.style.top = (q3[1] + 10) + 'px'; tip.classList.add('show'); }
+    else tip.classList.remove('show');
+    if (render) render();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- WebGPU ----------------------------------------------------------
+  function uniforms(){ return new Float32Array([cam.yaw + spin, cam.pitch, dist(), W / H, cam.tx, cam.ty, cam.tz, Math.min(W, H) / 700,
+    time, alpha, morphing ? smooth(morph) : 0, localAlpha, LOCAL_START, SURF_START, P[0], P[1], P[2], PR, morphing ? prevUniverse : universe, universe, N_CITY[0], N_CITY[1], N_CITY[2], 0]); }
+  async function initGPU(){
+    if (!navigator.gpu) throw new Error('no navigator.gpu');
+    var adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw new Error('no adapter');
+    var device = await adapter.requestDevice();
+    var ctx = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device: device, format: format, alphaMode: 'opaque' });
+    var common = `
+      struct U { yaw: f32, pitch: f32, dist: f32, aspect: f32, tx: f32, ty: f32, tz: f32, scale: f32, time: f32, alpha: f32, morph: f32, localAlpha: f32, localStart: f32, surfStart: f32, pcx: f32, pcy: f32, pcz: f32, pR: f32, uniA: f32, uniB: f32, cnx: f32, cny: f32, cnz: f32, pad: f32 };
+      @group(0) @binding(0) var<uniform> u: U;
+      fn rotv(v: vec3f) -> vec3f { let cy = cos(u.yaw); let sy = sin(u.yaw); let cp = cos(u.pitch); let sp = sin(u.pitch);
+        let x1 = v.x * cy + v.z * sy; let z1 = -v.x * sy + v.z * cy; return vec3f(x1, v.y * cp - z1 * sp, v.y * sp + z1 * cp); }
+      fn depth(z2: f32) -> f32 { return 2.6 / (2.6 + z2 * u.dist) / u.dist; }
+      const corners = array<vec2f, 6>(vec2f(-1,-1), vec2f(1,-1), vec2f(-1,1), vec2f(-1,1), vec2f(1,-1), vec2f(1,1));`;
+    var starShader = device.createShaderModule({ code: common + `
+      struct VOut { @builtin(position) pos: vec4f, @location(0) col: vec4f, @location(1) uv: vec2f };
+      @vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32, @location(0) pa: vec4f, @location(1) c: vec4f, @location(2) pb: vec4f) -> VOut {
+        let pm = mix(pa.xyz, pb.xyz, u.morph);
+        let r = rotv(pm - vec3f(u.tx, u.ty, u.tz)); let d = depth(r.z);
+        let q = corners[vi];
+        let ph = f32(ii % 97u) * 0.0648 + f32(ii % 13u);
+        let tw = 0.7 + 0.3 * sin(u.time * (0.9 + f32(ii % 7u) * 0.21) + ph);
+        let size = c.w * 0.0022 * u.scale * clamp(d, 0.6, 2.2);
+        let centre = vec2f(r.x * d * 0.92, r.y * d * 0.92 - 0.1);
+        var a = mix(pa.w, pb.w, u.morph) * tw * u.alpha * clamp(d, 0.35, 1.3);
+        if (f32(ii) >= u.localStart) { a = a * u.localAlpha; }
+        if (f32(ii) >= u.surfStart) { let n = rotv((pm - vec3f(u.pcx, u.pcy, u.pcz)) / u.pR); if (n.z > -0.08) { a = 0.0; } }
+        var o: VOut;
+        o.pos = vec4f(centre.x / u.aspect + q.x * size / u.aspect, centre.y + q.y * size, 0.0, 1.0);
+        o.col = vec4f(c.xyz, a); o.uv = q; return o;
+      }
+      @fragment fn fs(i: VOut) -> @location(0) vec4f {
+        let r = length(i.uv); if (r > 1.0) { discard; }
+        let a = i.col.a * pow(1.0 - r * r, 2.2);
+        return vec4f(i.col.rgb * a, a);
+      }` });
+    var sphereShader = device.createShaderModule({ code: common + `
+      struct VOut { @builtin(position) pos: vec4f, @location(0) col: vec4f, @location(1) uv: vec2f };
+      @vertex fn vs(@builtin(vertex_index) vi: u32, @location(0) s: vec4f, @location(1) c: vec4f) -> VOut {
+        let r = rotv(s.xyz - vec3f(u.tx, u.ty, u.tz)); let d = depth(r.z);
+        let q = corners[vi];
+        var rad = s.w * d * 0.92; if (rad < 0.002) { rad = 0.0; }
+        let centre = vec2f(r.x * d * 0.92, r.y * d * 0.92 - 0.1);
+        var o: VOut;
+        o.pos = vec4f(centre.x / u.aspect + q.x * rad / u.aspect, centre.y + q.y * rad, 0.0, 1.0);
+        o.col = c; o.uv = q; return o;
+      }
+      fn hash(p: vec3f) -> f32 { return fract(sin(dot(p, vec3f(12.9898, 78.233, 37.719))) * 43758.5453); }
+      fn vnoise(p: vec3f) -> f32 { let i = floor(p); let f = fract(p); let w = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(hash(i), hash(i + vec3f(1,0,0)), w.x), mix(hash(i + vec3f(0,1,0)), hash(i + vec3f(1,1,0)), w.x), w.y),
+                   mix(mix(hash(i + vec3f(0,0,1)), hash(i + vec3f(1,0,1)), w.x), mix(hash(i + vec3f(0,1,1)), hash(i + vec3f(1,1,1)), w.x), w.y), w.z); }
+      fn fbm(p: vec3f) -> f32 { return vnoise(p) * 0.5 + vnoise(p * 2.1 + 3.7) * 0.25 + vnoise(p * 4.3 + 9.1) * 0.125 + vnoise(p * 8.9 + 1.3) * 0.0625; }
+      // sea and land colours per universe
+      const seas = array<vec3f, 6>(vec3f(0.12,0.2,0.34), vec3f(0.2,0.1,0.3), vec3f(0.3,0.2,0.1), vec3f(0.1,0.25,0.25), vec3f(0.25,0.25,0.2), vec3f(0.08,0.08,0.2));
+      const lands = array<vec3f, 6>(vec3f(0.43,0.41,0.47), vec3f(0.5,0.35,0.5), vec3f(0.6,0.5,0.35), vec3f(0.35,0.55,0.5), vec3f(0.55,0.52,0.4), vec3f(0.3,0.3,0.45));
+      @fragment fn fs(i: VOut) -> @location(0) vec4f {
+        let r = length(i.uv); if (r > 1.0) { discard; }
+        let kind = i.col.w; let la = u.localAlpha;
+        if (kind > 0.5 && kind < 1.5) { let a = pow(1.0 - r, 1.4) * la; let c = mix(vec3f(1.0, 0.98, 0.9), i.col.xyz, r); return vec4f(c * a, a * 0.9); }
+        if (kind > 2.5) { let a = pow(1.0 - r, 2.2) * 0.45 * la; return vec4f(i.col.xyz * a, a); }
+        let n = vec3f(i.uv.x, i.uv.y, sqrt(max(0.0, 1.0 - r * r)));
+        // undo the camera (view z points away, so the visible normal has negative z) so the texture stays fixed to the planet while the view orbits
+        let nv = vec3f(n.x, n.y, -n.z);
+        let cy = cos(u.yaw); let sy = sin(u.yaw); let cp = cos(u.pitch); let sp = sin(u.pitch);
+        let y0 = nv.y * cp + nv.z * sp; let z1 = -nv.y * sp + nv.z * cp; let x0 = nv.x * cy - z1 * sy; let z0 = nv.x * sy + z1 * cy;
+        let w = vec3f(x0, y0, z0);
+        var base = i.col.xyz;
+        if (kind > 1.5) {
+          let ia = i32(u.uniA); let ib = i32(u.uniB);
+          let va = fbm(w * 2.6 + 11.0 + f32(ia) * 17.3); let vb = fbm(w * 2.6 + 11.0 + f32(ib) * 17.3);
+          // the city always stands on land
+          let v = mix(va, vb, u.morph) + 0.22 * smoothstep(0.4, 0.08, distance(w, vec3f(u.cnx, u.cny, u.cnz)));
+          let land = smoothstep(0.47, 0.5, v);
+          let sea = mix(seas[ia], seas[ib], u.morph); let soil = mix(lands[ia], lands[ib], u.morph);
+          base = mix(sea, soil, land);
+          base = mix(base, vec3f(0.85, 0.87, 0.9), smoothstep(0.78, 0.92, abs(w.y))); }
+        else { let v = fbm(w * 3.0 + kind); base = base * (0.75 + 0.5 * v); }
+        let L = normalize(vec3f(-0.45, 0.5, 0.74)); let diff = max(dot(n, L), 0.0);
+        let rim = pow(1.0 - n.z, 2.5) * 0.55 * (0.3 + diff);
+        let c = base * (0.1 + diff * 0.95) + vec3f(0.35, 0.55, 1.0) * rim;
+        let edge = (1.0 - smoothstep(0.985, 1.0, r)) * la;
+        return vec4f(c * edge, edge);
+      }` });
+    var blend = { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
+    var posA = device.createBuffer({ size: pos.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    var posB = device.createBuffer({ size: pos.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    var colBuf = device.createBuffer({ size: col.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    var sphBuf = device.createBuffer({ size: sph.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    var uBuf = device.createBuffer({ size: 96, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(posA, 0, pos); device.queue.writeBuffer(posB, 0, pos); device.queue.writeBuffer(colBuf, 0, col); device.queue.writeBuffer(sphBuf, 0, sph);
+    // a universe changes the galaxy stars and the main continent's lights; the city and everything anchored to it stays
+    var writeU = function(buf, uni){ device.queue.writeBuffer(buf, 0, uni.pos, 0, N_BG * 4); device.queue.writeBuffer(buf, CONT_OFF * 16, uni.surf); };
+    writeB = function(uni){ writeU(posB, uni); }; writeA = function(uni){ writeU(posA, uni); };
+    var inst4 = function(loc){ return { arrayStride: 16, stepMode: 'instance', attributes: [{ shaderLocation: loc, offset: 0, format: 'float32x4' }] }; };
+    var starPipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: starShader, entryPoint: 'vs', buffers: [inst4(0), inst4(1), inst4(2)] },
+      fragment: { module: starShader, entryPoint: 'fs', targets: [{ format: format, blend: blend }] }, primitive: { topology: 'triangle-list' } });
+    var sphPipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: sphereShader, entryPoint: 'vs', buffers: [
+        { arrayStride: 32, stepMode: 'instance', attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x4' }, { shaderLocation: 1, offset: 16, format: 'float32x4' }] }] },
+      fragment: { module: sphereShader, entryPoint: 'fs', targets: [{ format: format, blend: blend }] }, primitive: { topology: 'triangle-list' } });
+    var bindS = device.createBindGroup({ layout: starPipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uBuf } }] });
+    var bindP = device.createBindGroup({ layout: sphPipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uBuf } }] });
+    var N_GLOW = 1;
+    render = function(){
+      device.queue.writeBuffer(uBuf, 0, uniforms());
+      var enc = device.createCommandEncoder();
+      var pass = enc.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), clearValue: { r: 0.039, g: 0.039, b: 0.059, a: 1 }, loadOp: 'clear', storeOp: 'store' }] });
+      // stars and orbits, then the spheres over them, then the surface lights over the spheres, then the city glow over the lights
+      pass.setPipeline(starPipe); pass.setBindGroup(0, bindS); pass.setVertexBuffer(0, posA); pass.setVertexBuffer(1, colBuf); pass.setVertexBuffer(2, posB); pass.draw(6, SURF_START);
+      pass.setPipeline(sphPipe); pass.setBindGroup(0, bindP); pass.setVertexBuffer(0, sphBuf); pass.draw(6, SPH.length - N_GLOW);
+      pass.setPipeline(starPipe); pass.setBindGroup(0, bindS); pass.setVertexBuffer(0, posA); pass.setVertexBuffer(1, colBuf); pass.setVertexBuffer(2, posB); pass.draw(6, COUNT - SURF_START, 0, SURF_START);
+      pass.setPipeline(sphPipe); pass.setBindGroup(0, bindP); pass.setVertexBuffer(0, sphBuf); pass.draw(6, N_GLOW, 0, SPH.length - N_GLOW);
+      pass.end(); device.queue.submit([enc.finish()]);
+    };
+    gpuNote.textContent = 'WebGPU';
+  }
+  function initCanvas2D(){
+    var g = canvas.getContext('2d'); var cur = pos;
+    writeA = function(uni){ cur = new Float32Array(pos); cur.set(uni.pos.subarray(0, N_BG * 4)); cur.set(uni.surf, CONT_OFF * 4); }; writeB = function(){};
+    render = function(){
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0a0a0f'; g.fillRect(0, 0, W, H);
+      for (var i = 0; i < COUNT; i += (i < N_BG ? 2 : 1)) { if (i >= LOCAL_START && localAlpha < 0.1) break; var p = project(cur[i*4], cur[i*4+1], cur[i*4+2]); var a = cur[i*4+3] * alpha * 0.7 * (i >= LOCAL_START ? localAlpha : 1);
+        g.fillStyle = 'rgba(' + Math.round(col[i*4]*255) + ',' + Math.round(col[i*4+1]*255) + ',' + Math.round(col[i*4+2]*255) + ',' + a.toFixed(3) + ')'; g.fillRect(p[0], p[1], 1.5, 1.5); }
+      SPH.forEach(function(s){ if (s[7] === 3) return; var p = project(s[0], s[1], s[2]), rr = s[3] * p[2] * Math.min(W, H) * 0.46; if (rr < 0.5 || localAlpha < 0.1) return; g.beginPath(); g.arc(p[0], p[1], rr, 0, Math.PI * 2); g.fillStyle = 'rgba(' + Math.round(s[4]*255) + ',' + Math.round(s[5]*255) + ',' + Math.round(s[6]*255) + ',' + localAlpha.toFixed(2) + ')'; g.fill(); });
+    };
+    gpuNote.textContent = 'Canvas 2D fallback (no WebGPU in this browser)';
+  }
+  initGPU().catch(function(err){ console.warn('WebGPU unavailable, using canvas 2D:', err.message); initCanvas2D(); }).then(function(){ requestAnimationFrame(frame); });
+
+  // ---- public controls ----------------------------------------------
+  var scaleFacts = [['128,256', 'tokens: stars'], ['16,384', 'dimensions'], ['733 billion', 'ways to draw three of them: universes'], ['405 billion', 'parameters, about the stars in the Milky Way']], scaleI = 0, scaleTimer = null;
+  function showScaleFacts(on){ clearInterval(scaleTimer); scaleEl.classList.toggle('show', on); if (!on) return;
+    var tick = function(){ var f = scaleFacts[scaleI++ % scaleFacts.length]; scaleEl.querySelector('.big').textContent = f[0]; scaleEl.querySelector('.sub').textContent = f[1]; }; tick(); scaleTimer = setInterval(tick, 2600); }
+  function syncLevelUI(lv){ document.querySelectorAll('#zoom-ui .lv span').forEach(function(s){ s.classList.toggle('on', lv === +s.getAttribute('data-lv')); }); }
+  window.galaxyCtl = {
+    setAlpha: function(a){ alphaGoal = a; },
+    setDist: function(d){ goal.ldist = Math.log(d); },
+    state: function(){ return { cam: cam, goal: goal, level: level, universe: universe, morph: morph, morphing: morphing }; },
+    snap: function(){ Object.keys(goal).forEach(function(p){ cam[p] = goal[p]; }); localAlpha = level >= 2 ? 1 : 0; alpha = alphaGoal; if (universeNext >= 0) { startMorph(universeNext); universeNext = -1; } if (morphing) { morph = 0.999; } },
+    go: function(key){
+      var p = PLACES[key]; if (!p) return;
+      level = p.level; goal.tx = p.target[0]; goal.ty = p.target[1]; goal.tz = p.target[2]; goal.ldist = Math.log(p.dist);
+      spinOn = level < 4;
+      // surface places turn the camera to face them; the first place after that restores the default view
+      if (p.face) { faceCamera(p.face); facing = true; } else if (facing) { facing = false; goal.yaw = 0.6 - spin; goal.pitch = 0.61; }
+      universeMode = !!(p.universe || p.cycle); cycling = !!p.cycle; cycleT = 0;
+      if (p.universe) universeNext = p.universe; else if (!p.cycle) universeNext = 0;
+      showScaleFacts(!!p.scale); syncLevelUI(level);
+    }
+  };
+  document.querySelectorAll('#zoom-ui .lv span').forEach(function(s){ s.addEventListener('click', function(){ window.galaxyCtl.go(LEVEL_KEY[+s.getAttribute('data-lv')]); }); });
+})();
+
+/* ===================================================================
+   STAGE MANAGEMENT. One paragraph per stage; the title stays.
+   =================================================================== */
+var currentStage = 0, N_STAGES = STEPS.length;
+var narrativeContent = document.getElementById('narrative-content'), btnPrev = document.getElementById('btn-prev'), btnNext = document.getElementById('btn-next'), progressContainer = document.getElementById('progress');
+var archEl = document.getElementById('arch'), zoomUI = document.getElementById('zoom-ui');
+for (var si = 0; si < N_STAGES; si++) (function(i){ var dot = document.createElement('div'); dot.className = 'dot' + (i === 0 ? ' active' : ''); dot.addEventListener('click', function(){ goToStage(i); }); progressContainer.appendChild(dot); })(si);
+function updateNarrative(idx){
+  var s = STEPS[idx]; narrativeContent.classList.add('fading');
+  setTimeout(function(){ narrativeContent.innerHTML = '<div class="stage-inner"><h2 class="stage-title">' + (s.title || PAGE_TITLE) + '</h2><div class="stage-body">' + s.html + '</div></div>'; narrativeContent.scrollTop = 0; narrativeContent.classList.remove('fading'); }, 300);
+}
+function updateView(idx){
+  var s = STEPS[idx];
+  archEl.classList.toggle('hidden', !s.arch); zoomUI.classList.toggle('hidden', !!s.arch);
+  window.galaxyCtl.setAlpha(s.arch ? 0.28 : 1);
+  window.galaxyCtl.go(s.go); if (s.arch) window.galaxyCtl.setDist(1.5);
+}
+function updateProgress(idx){ progressContainer.querySelectorAll('.dot').forEach(function(d, i){ d.classList.toggle('active', i === idx); d.classList.toggle('visited', i < idx); }); }
+function updateButtons(idx){ btnPrev.disabled = idx === 0; btnNext.disabled = idx === N_STAGES - 1; }
+function goToStage(idx){ if (idx < 0 || idx >= N_STAGES || idx === currentStage) return; currentStage = idx; updateNarrative(idx); updateView(idx); updateProgress(idx); updateButtons(idx); }
+updateNarrative(0); updateView(0); updateProgress(0); updateButtons(0);
+btnNext.addEventListener('click', function(){ goToStage(currentStage + 1); });
+btnPrev.addEventListener('click', function(){ goToStage(currentStage - 1); });
+document.addEventListener('keydown', function(e){ if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goToStage(currentStage + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); goToStage(currentStage - 1); } });
+narrativeContent.addEventListener('click', function(e){ var z = e.target.closest('.zoom'); if (!z) return; narrativeContent.querySelectorAll('.zoom').forEach(function(x){ x.classList.remove('on'); }); z.classList.add('on'); window.galaxyCtl.go(z.getAttribute('data-zoom')); });
+</script>
+<script>
+// draft pages stay out of the nav until the reader asks for them; the choice is remembered
+(function(){ var key = 'aiv-drafts', body = document.body, t = document.querySelector('.drafts-toggle'), saved = null;
+  try { saved = localStorage.getItem(key); } catch (e) {}
+  if (saved === '1' || document.querySelector('.site-nav a.is-draft.current')) body.classList.add('show-drafts');
+  if (t) t.addEventListener('click', function(e){ e.preventDefault(); var on = !body.classList.contains('show-drafts'); body.classList.toggle('show-drafts', on); try { localStorage.setItem(key, on ? '1' : '0'); } catch (e2) {} });
+})();
+</script>
+</body>
+</html>
