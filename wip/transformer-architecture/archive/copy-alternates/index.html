@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Copy alternatives for each stage of Understanding Transformer Architecture. Left and right move through the stages, up and down compare versions.">
+  <title>Transformer Architecture · copy alternatives</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0a0f; }
+    body { font-family: Inter, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    .stage { position: absolute; width: 1920px; height: 1080px; transform-origin: top left; }
+    .slide { position: absolute; inset: 0; display: none; width: 1920px; height: 1080px; overflow: hidden; background: #fafafa; color: #111; }
+    .slide.active { display: grid; grid-template-columns: 40% 60%; }
+    .left { padding: 140px 110px 120px; display: flex; flex-direction: column; justify-content: center; }
+    .right { background: #0a0a0f; color: #8a8a98; padding: 140px 120px; display: flex; flex-direction: column; justify-content: center; }
+    h2 { margin: 0 0 36px; font-size: 56px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+    .stage-no { margin: 0 0 18px; font-size: 16px; letter-spacing: .12em; text-transform: uppercase; color: #999; font-weight: 600; }
+    .copy { margin: 0 0 22px; font-size: 27px; line-height: 1.6; color: #444; }
+    .copy b { color: #111; font-weight: 600; }
+    .copy code { font-family: ui-monospace, Menlo, monospace; font-size: .9em; background: rgba(66,165,245,.12); color: #1565c0; padding: 0 .3em; border-radius: 4px; }
+    .one-line .copy { font-size: 40px; line-height: 1.35; color: #222; }
+    .vis-label { margin: 0 0 16px; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #55556a; font-weight: 600; }
+    .vis { margin: 0; font-size: 26px; line-height: 1.55; color: #c8c8d4; max-width: 820px; }
+    .variant-label { position: absolute; right: 36px; bottom: 28px; font-size: 15px; color: #55556a; letter-spacing: .06em; }
+  </style>
+</head>
+<body>
+<main class="stage">
+  <section class="slide" data-name="1-understanding-transformer-architecture-a" data-page="1-understanding-transformer-architecture" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 1 of 10</p><h2>1. Understanding Transformer Architecture</h2><p class="copy">The whole model is a loop. Text passes through a <b>tokeniser</b>, <b>embeddings</b>, repeated <b>transformer blocks</b>, an <b>LM head</b>, and <b>softmax</b>. It samples one token, appends it, and starts again. Through the middle, each token stays one point with 768 coordinates. Every block nudges that point towards a more precise meaning.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The three blocks: Input, Transformer, Output, over a faint galaxy.</p></div>
+    <span class="variant-label">1A · Plain</span>
+  </section>
+  <section class="slide" data-name="1-understanding-transformer-architecture-b" data-page="1-understanding-transformer-architecture" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 1 of 10</p><h2>1. Understanding Transformer Architecture</h2><p class="copy">If we built this ourselves, we would make a pipeline: cut text into <b>tokens</b>, place each token in meaning space, let tokens share information, apply stored rules, then score and draw the next token. We would append it and run the pipeline again. <b>Training</b> actually builds the tables, lenses and rules by starting with random numbers, then guessing, checking and nudging them.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The three blocks: Input, Transformer, Output, over a faint galaxy.</p></div>
+    <span class="variant-label">1B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="1-understanding-transformer-architecture-c" data-page="1-understanding-transformer-architecture" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 1 of 10</p><h2>1. Understanding Transformer Architecture</h2><p class="copy">A <b>transformer</b> repeatedly nudges meaning points, scores the next token, and loops.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The three blocks: Input, Transformer, Output, over a faint galaxy.</p></div>
+    <span class="variant-label">1C · One line</span>
+  </section>
+  <section class="slide" data-name="2-tokens-a" data-page="2-tokens" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 2 of 10</p><h2>2. Tokens</h2><p class="copy">A <b>tokeniser</b> cuts text into pieces from a fixed <b>vocabulary</b> of about 50,000 entries. Each piece gets an ID. Common words often stay whole. Rare words split into several pieces. A leading space belongs to the piece, so `_androids` and `androids` are different entries. From here, the model sees numbers.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The sentence cut into six token boxes, each with an ID.</p></div>
+    <span class="variant-label">2A · Plain</span>
+  </section>
+  <section class="slide" data-name="2-tokens-b" data-page="2-tokens" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 2 of 10</p><h2>2. Tokens</h2><p class="copy">If we built this ourselves, we would list every text piece the model may read and assign each one a number. That list would be its <b>vocabulary</b>. We would keep common words whole, split rare words, and give leading-space forms their own entries. The tokeniser&#x27;s own training actually finds useful pieces by repeatedly merging common neighbours in a text corpus.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The sentence cut into six token boxes, each with an ID.</p></div>
+    <span class="variant-label">2B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="2-tokens-c" data-page="2-tokens" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 2 of 10</p><h2>2. Tokens</h2><p class="copy">The <b>tokeniser</b> turns text pieces into IDs from a fixed <b>vocabulary</b>.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The sentence cut into six token boxes, each with an ID.</p></div>
+    <span class="variant-label">2C · One line</span>
+  </section>
+  <section class="slide" data-name="3-embeddings-and-position-a" data-page="3-embeddings-and-position" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 3 of 10</p><h2>3. Embeddings and Position</h2><p class="copy">Each token ID selects one row from a learned <b>token embedding</b> table. That row is its starting point in 768-dimensional meaning space. Its slot selects another row from a <b>position embedding</b> table. The model adds the two. So `Do sheep dream of electric androids` and `Do androids dream of electric sheep` start differently.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Stars in the galaxy: the six tokens as points, position as a small shift.</p></div>
+    <span class="variant-label">3A · Plain</span>
+  </section>
+  <section class="slide" data-name="3-embeddings-and-position-b" data-page="3-embeddings-and-position" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 3 of 10</p><h2>3. Embeddings and Position</h2><p class="copy">If we built this ourselves, we would give every token a 768-number <b>token embedding</b> as its starting address. Every sentence slot would have a 768-number <b>position embedding</b> as a nudge. We would add the nudge, not append it. Training actually fills both tables by nudging random numbers towards starting points and position shifts that improve next-token guesses.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Stars in the galaxy: the six tokens as points, position as a small shift.</p></div>
+    <span class="variant-label">3B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="3-embeddings-and-position-c" data-page="3-embeddings-and-position" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 3 of 10</p><h2>3. Embeddings and Position</h2><p class="copy"><b>Token embeddings</b> and <b>position embeddings</b> are added, placing each word by meaning and order.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Stars in the galaxy: the six tokens as points, position as a small shift.</p></div>
+    <span class="variant-label">3C · One line</span>
+  </section>
+  <section class="slide" data-name="4-self-attention-a" data-page="4-self-attention" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 4 of 10</p><h2>4. Self-Attention</h2><p class="copy"><b>Self-attention</b> lets each token read earlier tokens. Each <b>attention head</b> asks one kind of question. In `Androids do not dream`, dream&#x27;s <b>query</b> asks, &quot;Is this action denied?&quot; Earlier <b>keys</b> advertise what their tokens offer. The key for `not` matches. Its <b>value</b> says to mark the action as denied. That value nudges dream&#x27;s point.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Attention grid: the sentence on both axes, lower triangle lit, the dream row brightest on not.</p></div>
+    <span class="variant-label">4A · Plain</span>
+  </section>
+  <section class="slide" data-name="4-self-attention-b" data-page="4-self-attention" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 4 of 10</p><h2>4. Self-Attention</h2><p class="copy">If we built this ourselves, we might add a negation <b>attention head</b>. In `Androids do not dream`, dream&#x27;s <b>query</b> would ask, &quot;Is this action denied?&quot; Each earlier <b>key</b> would advertise a property. The key for `not` would match. Its <b>value</b> would carry the nudge, &quot;mark this action as denied&quot;, into dream. Training actually discovers useful heads by nudging random lenses whenever they improve prediction.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Attention grid: the sentence on both axes, lower triangle lit, the dream row brightest on not.</p></div>
+    <span class="variant-label">4B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="4-self-attention-c" data-page="4-self-attention" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 4 of 10</p><h2>4. Self-Attention</h2><p class="copy"><b>Queries</b> ask, <b>keys</b> match, and <b>values</b> carry the nudge between words.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Attention grid: the sentence on both axes, lower triangle lit, the dream row brightest on not.</p></div>
+    <span class="variant-label">4C · One line</span>
+  </section>
+  <section class="slide" data-name="5-feed-forward-a" data-page="5-feed-forward" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 5 of 10</p><h2>5. Feed-Forward</h2><p class="copy">After attention, the <b>feed-forward network</b> works on each token alone. Its point reaches a workbench of 3,072 drawers, or learned <b>neurons</b>. Each drawer recognises a pattern and contributes a matching nudge. Strong matches open further; non-matches stay shut. The collected nudges return to the same 768 numbers. A neuron is a verb, not a noun.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">A point passing a bench of drawers; a few open and nudge it.</p></div>
+    <span class="variant-label">5A · Plain</span>
+  </section>
+  <section class="slide" data-name="5-feed-forward-b" data-page="5-feed-forward" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 5 of 10</p><h2>5. Feed-Forward</h2><p class="copy">If we built this ourselves, we would make thousands of drawers, or <b>neurons</b>. Together they would form the <b>feed-forward network</b>. Each would have a pattern on its label and a nudge inside. A token would open matching drawers and collect their nudges. Training actually sets every label and nudge from random numbers, keeping combinations that make next-token guesses less wrong.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">A point passing a bench of drawers; a few open and nudge it.</p></div>
+    <span class="variant-label">5B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="5-feed-forward-c" data-page="5-feed-forward" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 5 of 10</p><h2>5. Feed-Forward</h2><p class="copy"><b>Feed-forward neurons</b> match patterns and add stored knowledge to each token.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">A point passing a bench of drawers; a few open and nudge it.</p></div>
+    <span class="variant-label">5C · One line</span>
+  </section>
+  <section class="slide" data-name="6-layers-and-the-residual-stream-a" data-page="6-layers-and-the-residual-stream" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 6 of 10</p><h2>6. Layers and the Residual Stream</h2><p class="copy">One <b>layer</b> applies attention, then feed-forward, to every point. Heads provide breadth in parallel. Layers provide depth in sequence. GPT-2 small has 12 layers. Each reads the points left by the layer before and adds its nudges to the <b>residual stream</b>. Early layers often resolve grammar. Later layers can resolve meaning and relationships.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The transformer block repeated, one point drifting across twelve rereads.</p></div>
+    <span class="variant-label">6A · Plain</span>
+  </section>
+  <section class="slide" data-name="6-layers-and-the-residual-stream-b" data-page="6-layers-and-the-residual-stream" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 6 of 10</p><h2>6. Layers and the Residual Stream</h2><p class="copy">If we built this ourselves, we would stack simple passes before complex ones. Early <b>layers</b> would handle word pieces and grammar. Later layers would reuse those results for roles, relationships and context. Every pass would add to one running <b>residual stream</b>, preserving what came before. Training actually distributes useful work across the stack because later patterns can use features earlier layers have made.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The transformer block repeated, one point drifting across twelve rereads.</p></div>
+    <span class="variant-label">6B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="6-layers-and-the-residual-stream-c" data-page="6-layers-and-the-residual-stream" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 6 of 10</p><h2>6. Layers and the Residual Stream</h2><p class="copy"><b>Layers</b> reread the same points in sequence, adding nuance to the <b>residual stream</b>.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The transformer block repeated, one point drifting across twelve rereads.</p></div>
+    <span class="variant-label">6C · One line</span>
+  </section>
+  <section class="slide" data-name="7-unembedding-and-logits-a" data-page="7-unembedding-and-logits" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 7 of 10</p><h2>7. Unembedding and Logits</h2><p class="copy">After the final layer, the last token is one refined point. The <b>LM head</b>, or <b>unembedding</b>, compares it with all 50,257 vocabulary entries. It produces one raw score for each possible next token. Each score is a <b>logit</b>. They are not probabilities yet. Only the gaps matter. GPT-2 reuses its embedding table for this comparison.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The final point against a tall column of 50,000 words, top five readable.</p></div>
+    <span class="variant-label">7A · Plain</span>
+  </section>
+  <section class="slide" data-name="7-unembedding-and-logits-b" data-page="7-unembedding-and-logits" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 7 of 10</p><h2>7. Unembedding and Logits</h2><p class="copy">If we built this ourselves, we would keep one reference row for every vocabulary token. At the end, we would compare the last point with every row and write down 50,257 raw scores called <b>logits</b>. This reverse lookup is <b>unembedding</b>. GPT-2 reuses its embedding table as the <b>LM head</b>. Training actually shapes that shared table to place incoming tokens and score outgoing ones.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The final point against a tall column of 50,000 words, top five readable.</p></div>
+    <span class="variant-label">7B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="7-unembedding-and-logits-c" data-page="7-unembedding-and-logits" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 7 of 10</p><h2>7. Unembedding and Logits</h2><p class="copy"><b>Unembedding</b> turns the final point into one raw <b>logit</b> per vocabulary token.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The final point against a tall column of 50,000 words, top five readable.</p></div>
+    <span class="variant-label">7C · One line</span>
+  </section>
+  <section class="slide" data-name="8-softmax-and-sampling-a" data-page="8-softmax-and-sampling" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 8 of 10</p><h2>8. Softmax and Sampling</h2><p class="copy"><b>Softmax</b> turns the logits into probabilities that total 100 per cent. Bigger scores receive much more weight. The model usually <b>samples</b> one token instead of always taking the winner. <b>Temperature</b> controls how peaked the odds are. Low is predictable. High allows surprises. <b>Top-k</b> and <b>top-p</b> remove unlikely choices.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Five bars that sum to 100%, a dial, one bar drawn.</p></div>
+    <span class="variant-label">8A · Plain</span>
+  </section>
+  <section class="slide" data-name="8-softmax-and-sampling-b" data-page="8-softmax-and-sampling" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 8 of 10</p><h2>8. Softmax and Sampling</h2><p class="copy">If we built this ourselves, we would convert raw scores into odds that add to 100 per cent, then draw one token with those weights. We could sharpen the odds for safer choices or flatten them for more variety. That dial is <b>temperature</b>. We could also fence off unlikely choices with <b>top-k</b> or <b>top-p</b>. Training actually shapes the logits that feed this fixed machinery.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Five bars that sum to 100%, a dial, one bar drawn.</p></div>
+    <span class="variant-label">8B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="8-softmax-and-sampling-c" data-page="8-softmax-and-sampling" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 8 of 10</p><h2>8. Softmax and Sampling</h2><p class="copy"><b>Softmax</b> makes probabilities; <b>sampling</b> draws one, with <b>temperature</b> controlling variety.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Five bars that sum to 100%, a dial, one bar drawn.</p></div>
+    <span class="variant-label">8C · One line</span>
+  </section>
+  <section class="slide" data-name="9-prefill-and-decode-a" data-page="9-prefill-and-decode" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 9 of 10</p><h2>9. Prefill and Decode</h2><p class="copy">The first <b>forward pass</b> processes the whole prompt together. This is <b>prefill</b>. Each later pass handles one new token. This is <b>decode</b>. The model reuses cached keys and values, so only the newcomer asks attention questions. Earlier tokens answer from the cache. That is why the first token takes longer and later tokens stream.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Two speeds: the whole prompt at once, then one new token per pass over a cache strip.</p></div>
+    <span class="variant-label">9A · Plain</span>
+  </section>
+  <section class="slide" data-name="9-prefill-and-decode-b" data-page="9-prefill-and-decode" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 9 of 10</p><h2>9. Prefill and Decode</h2><p class="copy">If we built this ourselves, we would process every prompt token together once and save each layer&#x27;s keys and values in a <b>key-value cache</b>. That first pass would be <b>prefill</b>. During <b>decode</b>, we would send only each new token through the model. Training actually shapes the lenses that produce useful keys and values; caching is fixed engineering that avoids repeating their computation.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Two speeds: the whole prompt at once, then one new token per pass over a cache strip.</p></div>
+    <span class="variant-label">9B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="9-prefill-and-decode-c" data-page="9-prefill-and-decode" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 9 of 10</p><h2>9. Prefill and Decode</h2><p class="copy"><b>Prefill</b> reads the prompt together; <b>decode</b> handles one new token using cached history.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">Two speeds: the whole prompt at once, then one new token per pass over a cache strip.</p></div>
+    <span class="variant-label">9C · One line</span>
+  </section>
+  <section class="slide" data-name="10-where-the-weights-come-from-a" data-page="10-where-the-weights-come-from" data-alt="A">
+    <div class="left"><p class="stage-no">Stage 10 of 10</p><h2>10. Where the Weights Come From</h2><p class="copy">Every table, lens and drawer is made of learned numbers called <b>weights</b>. <b>Training</b> starts them at random. The model guesses the next token, measures its error, then nudges every weight towards a better guess. It repeats this over trillions of examples. Nobody writes the negation head. After training, the weights freeze. Chatting uses forward passes only.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The whole picture faint, a loop of guess, check, nudge around it.</p></div>
+    <span class="variant-label">10A · Plain</span>
+  </section>
+  <section class="slide" data-name="10-where-the-weights-come-from-b" data-page="10-where-the-weights-come-from" data-alt="B">
+    <div class="left"><p class="stage-no">Stage 10 of 10</p><h2>10. Where the Weights Come From</h2><p class="copy">If we built this ourselves, we would hand-set token points, attention lenses and drawer rules for grammar, negation and known facts. The result would be brittle and tiny. Real <b>training</b> starts every <b>weight</b> as a random number. Across trillions of examples, guess, check and nudge actually build the useful structure we would have tried to write.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The whole picture faint, a loop of guess, check, nudge around it.</p></div>
+    <span class="variant-label">10B · By hand</span>
+  </section>
+  <section class="slide one-line" data-name="10-where-the-weights-come-from-c" data-page="10-where-the-weights-come-from" data-alt="C">
+    <div class="left"><p class="stage-no">Stage 10 of 10</p><h2>10. Where the Weights Come From</h2><p class="copy"><b>Training</b> is guess, check and nudge until random <b>weights</b> become a model.</p></div>
+    <div class="right"><p class="vis-label">Right panel</p><p class="vis">The whole picture faint, a loop of guess, check, nudge around it.</p></div>
+    <span class="variant-label">10C · One line</span>
+  </section>
+</main>
+<script src="slides-navigation.js"></script>
+<script src="slides-editor.js"></script>
+</body>
+</html>
