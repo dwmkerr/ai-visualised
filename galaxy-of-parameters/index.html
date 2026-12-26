@@ -20,7 +20,7 @@
   .stage-body p { margin-bottom: 0.9rem; }
   .stage-body b { color: #111; font-weight: 600; }
   .stage-body .aside { font-size: 0.95rem; color: #666; border-left: 3px solid #e0e0e0; padding-left: 0.8rem; }
-  .stage-body .hint { font-size: 0.85rem; color: #999; margin-top: 1.4rem; }
+  .stage-body .hint { font-size: 0.95rem; color: #777; margin-top: 1.4rem; }
   /* clickable zoom terms */
   .stage-body .zoom { color: #1565c0; border-bottom: 1px dashed #9ec0ea; cursor: pointer; font-weight: 500; }
   .stage-body .zoom.on { background: rgba(66,165,245,0.14); border-bottom-style: solid; }
@@ -65,6 +65,12 @@
   .lbl.place { font-size: 12px; color: #e8e8ee; letter-spacing: 0.06em; }
   .lbl.place.next.show, .lbl.region.next.show { opacity: 1; color: #fff; font-weight: 600; font-size: 14px; text-shadow: 0 0 10px rgba(255,255,255,0.35), 0 0 6px #0a0a0f; }
   .lbl.place.dim.show, .lbl.region.dim.show { opacity: 0.32; }
+  /* place labels sit over dense star clusters, so a dark pill keeps them readable */
+  .lbl.place { background: rgba(10,10,15,0.72); padding: 2px 7px; border-radius: 4px; }
+  .lbl .sub { display: block; text-align: center; font-size: 10px; color: #ffb74d; letter-spacing: 0.08em; }
+  .lbl.region.title.show { opacity: 1; font-size: 22px; font-weight: 600; letter-spacing: 0.22em; color: #fff; }
+  .lbl.click { pointer-events: auto; cursor: pointer; }
+  .lbl.click:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
   #path { position: absolute; left: 18px; top: 16px; font-size: 11px; color: #8a8a98; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.7; pointer-events: none; transition: opacity 0.5s; }
   #path span { display: block; }
   #path span.here { color: #e8e8ee; }
@@ -72,10 +78,11 @@
   .lbl.place::before { content: ''; position: absolute; left: 50%; top: 150%; width: 6px; height: 6px; margin: 6px 0 0 -3px; border: 1px solid #e8e8ee; border-radius: 50%; }
   .lbl.anchor { font-size: 12px; color: #ffb74d; letter-spacing: 0.08em; text-transform: uppercase; }
   .lbl.anchor::before { content: ''; position: absolute; left: 50%; top: 150%; width: 14px; height: 14px; margin: 4px 0 0 -7px; border: 1px solid #ffb74d; border-radius: 50%; }
-  #scale { position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); text-align: center; color: #e8e8ee; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
-  #scale.show { opacity: 1; }
-  #scale .big { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-  #scale .sub { font-size: 0.8rem; color: #8a8a98; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.3rem; }
+  #facts { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: min(92%, 640px); text-align: center; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+  #facts.show { opacity: 1; }
+  #facts .fact { font-size: 1.15rem; line-height: 1.75; color: #4a4a5c; transition: color 0.8s; }
+  #facts .fact b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #facts .fact.on { color: #fff; }
   #tip { position: absolute; pointer-events: none; max-width: 250px; background: rgba(21,21,28,0.94); border: 1px solid #2a2a35; border-radius: 6px; padding: 0.5rem 0.7rem; color: #e8e8ee; font-size: 12px; line-height: 1.45; opacity: 0; transition: opacity 0.2s; }
   #tip b { display: block; font-size: 13px; margin-bottom: 0.1rem; }
   #tip .path { color: #8a8a98; font-size: 10.5px; letter-spacing: 0.04em; }
@@ -144,7 +151,7 @@
     </svg>
   </div>
   <div id="zoom-ui" class="hidden"><div class="lv"><span data-lv="0">galaxy</span><span data-lv="1">arm</span><span data-lv="2">region</span><span data-lv="3">system</span><span data-lv="4">planet</span><span data-lv="5">continent</span><span data-lv="6">city</span></div></div>
-  <div id="scale"><div class="big"></div><div class="sub"></div></div>
+  <div id="facts"></div>
   <div id="path"></div>
   <div id="gpu-note"></div>
 </div>
@@ -157,16 +164,14 @@
    =================================================================== */
 var PAGE_TITLE = 'A galaxy of parameters';
 var STEPS = [
-  { go: 'galaxy', html: '<p>LLMs are vast multidimensional systems that represent the relationships between words, semantic concepts, and data from training. It is pretty hard to get an idea like this into your head, so I have found the model of a <b>galaxy</b> helps.</p>' },
-  { go: 'nouns', html: '<p><span class="zoom" data-zoom="nouns">Nouns</span> (try clicking this) could be an arm, containing all of the nouns in the training data.</p>' },
-  { go: 'objects', html: '<p><span class="zoom" data-zoom="objects">Objects</span> could be a region.</p>' },
-  { go: 'science', html: '<p><span class="zoom" data-zoom="science">Science-related objects</span> could be a star system.</p>' },
-  { go: 'androids', html: '<p><span class="zoom" data-zoom="androids">Androids</span> could be a planet.</p>' },
-  { go: 'scifi', html: '<p>Androids that are mentioned in <span class="zoom" data-zoom="scifi">science-fiction books</span> could be a continent.</p>' },
-  { go: 'title', html: '<p>Androids mentioned in the title of Philip K Dick\'s book <span class="zoom" data-zoom="title">"Do Androids Dream of Electric Sheep"</span> could be a city (we could go on adding more and more detail).</p>' },
-  { go: 'universe', html: '<p>It gets even more absurdly vast. The title of the book also relates to the verb "dreaming". Now let\'s imagine this city is in a <span class="zoom" data-zoom="universe">parallel universe</span>. In this universe, it is in the galactic arm "Verbs".</p>' },
-  { go: 'multiverse', html: '<p>When people talk about the size of a model, you can imagine things like the number of stars, cities, buildings, rooms, objects, to vast levels of detail - and then <span class="zoom" data-zoom="multiverse">parallel universes</span> relating different meanings.</p>' },
-  { go: 'frontier', html: '<p>[Placeholder] A frontier model such as Llama 3 405B knows 128,256 tokens and places each one in 16,384 dimensions. We have only ever drawn three at a time. There are 733 billion ways to pick three.</p>' }
+  { go: 'galaxy', html: '<p>LLMs are vast multidimensional systems that represent the relationships between words, concepts and data from training. That is hard to picture, so I find a <b>galaxy</b> helps: each star is a token, which can be a whole word, part of a word, or even a question mark.</p><p class="hint"><span class="zoom" data-zoom="nouns">Choose Nouns</span> to zoom in.</p>' },
+  { go: 'nouns', html: '<p><b>Nouns</b> could be an arm of the galaxy, containing all of the nouns in the training data.</p>' },
+  { go: 'science', via: 'objects', html: '<p>Inside that arm, <b>objects</b> could be a region: a dense knot of stars. Within it, <b>science-related objects</b> could be a star system.</p>' },
+  { go: 'androids', html: '<p>One of its planets could be <b>androids</b>.</p>' },
+  { go: 'scifi', html: '<p>On that planet, <b>science-fiction books</b> could be a continent, where each city is a book about androids.</p>' },
+  { go: 'title', html: '<p>This city is Philip K Dick\'s <b>Do Androids Dream of Electric Sheep?</b> Each step narrows the meaning, and we could keep going: buildings, rooms, objects. But that question mark gives us another way here.</p><p class="hint"><span class="zoom" data-zoom="universe">Find this book another way</span></p>' },
+  { go: 'universe', html: '<p>Follow <b>questions</b> instead: book titles that ask something, then questions about machines. We arrive at the same city, in a <b>parallel universe</b>. The galaxy around it changes, and so does the city itself. There are more ways in: films, where the book became Blade Runner, dreaming, electric sheep.</p>' },
+  { go: 'frontier', html: '<p>When people talk about the size of a model, imagine all of this at once: stars, cities, buildings, rooms, objects, to vast levels of detail, and parallel universes relating different meanings. A frontier model such as <b>Llama 3.1 405B</b> works at this scale.</p>' }
 ];
 
 /* Filler words so hovering any background star gives a word. */
@@ -181,7 +186,7 @@ var FILLER = 'time year people way day man thing woman life child world school s
    back, the galaxy. WebGPU, canvas 2D fallback.
    =================================================================== */
 (function galaxy(){
-  var canvas = document.getElementById('stars'), labelsEl = document.getElementById('labels'), tip = document.getElementById('tip'), gpuNote = document.getElementById('gpu-note'), scaleEl = document.getElementById('scale'), pathEl = document.getElementById('path');
+  var canvas = document.getElementById('stars'), labelsEl = document.getElementById('labels'), tip = document.getElementById('tip'), gpuNote = document.getElementById('gpu-note'), factsEl = document.getElementById('facts'), pathEl = document.getElementById('path');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var seed = 11; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
   function gauss(){ var u = rnd() || 1e-6, v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -191,15 +196,15 @@ var FILLER = 'time year people way day man thing woman life child world school s
 
   // ---- base galaxy -------------------------------------------------
   var N_BG = 16000;
-  function armTheta(r, arm, phase){ return Math.log(r / 0.12) / 0.32 + arm * Math.PI / 2 + (arm < 2 ? 0 : 0.35) + phase; }
-  function genGalaxy(s, phase){
+  function armTheta(r, arm, phase, pitch){ return Math.log(r / 0.12) / (pitch || 0.32) + arm * Math.PI / 2 + (arm < 2 ? 0 : 0.35) + phase; }
+  function genGalaxy(s, phase, pitch){
     seed = s; var out = new Float32Array(N_BG * 4), warmth = new Float32Array(N_BG);
     for (var i = 0; i < N_BG; i++) {
       var x, y, z, warm;
       if (rnd() < 0.22) { var rb = Math.abs(gauss()) * 0.16, t = rnd() * Math.PI * 2, p = Math.acos(2 * rnd() - 1);
         x = rb * Math.sin(p) * Math.cos(t); z = rb * Math.sin(p) * Math.sin(t); y = rb * Math.cos(p) * 0.7; warm = 0.85; }
       else { var arm = Math.floor(rnd() * 4), major = arm < 2, r = 0.12 + Math.pow(rnd(), 0.7) * 1.05;
-        var th = armTheta(r, arm, phase) + gauss() * (major ? 0.11 : 0.16) * (0.4 + r);
+        var th = armTheta(r, arm, phase, pitch) + gauss() * (major ? 0.11 : 0.16) * (0.4 + r);
         x = r * Math.cos(th); z = r * Math.sin(th); y = gauss() * 0.025 * (1.2 - r * 0.6); warm = r < 0.35 ? 0.6 : (rnd() < 0.08 ? 0.9 : 0.15); }
       out[i*4] = x; out[i*4+1] = y; out[i*4+2] = z; out[i*4+3] = 0.35 + rnd() * 0.65; warmth[i] = warm;
     }
@@ -223,8 +228,8 @@ var FILLER = 'time year people way day man thing woman life child world school s
   // siblings: the other things at each level, shown faintly beside the one we descend into
   var SIB_REGIONS = [{ name: 'people', pos: onArm(0.60) }, { name: 'places', pos: onArm(0.76) }, { name: 'animals', pos: add(onArm(0.72), [-0.03, 0.01, 0.02]) }];
   var SIB_SYSTEMS = [{ name: 'kitchen objects', pos: add(RG, [0.013, 0.002, 0.007]) }, { name: 'vehicles', pos: add(RG, [-0.011, -0.001, 0.010]) }, { name: 'tools', pos: add(RG, [0.006, 0.001, -0.014]) }];
-  var SIB_CONTS = [{ name: 'android phones', n: tilt(N_C, 0.75, 0.2) }, { name: 'androids in films', n: tilt(N_C, -0.3, 0.7) }, { name: 'androids in research', n: tilt(N_C, -0.55, -0.55) }];
-  var SIB_CITIES = [{ name: 'Blade Runner', n: tilt(N_CITY, 0.11, 0.05) }, { name: 'Westworld', n: tilt(N_CITY, -0.09, 0.09) }, { name: 'I, Robot', n: tilt(N_CITY, -0.1, -0.08) }, { name: 'Data from Star Trek', n: tilt(N_CITY, 0.06, -0.12) }];
+  var SIB_CONTS = [{ name: 'Android phones', n: tilt(N_C, 0.75, 0.2) }, { name: 'androids in films', n: tilt(N_C, -0.3, 0.7) }, { name: 'androids in research', n: tilt(N_C, -0.55, -0.55) }];
+  var SIB_CITIES = [{ name: 'Machines Like Me', n: tilt(N_CITY, 0.11, 0.05) }, { name: 'Klara and the Sun', n: tilt(N_CITY, -0.09, 0.09) }, { name: 'I, Robot', n: tilt(N_CITY, -0.1, -0.08) }, { name: 'The Bicentennial Man', n: tilt(N_CITY, 0.06, -0.12) }];
 
   var base = genGalaxy(11, 0);
   var N_REGION = 1500, N_SIBREG = 400 * SIB_REGIONS.length, N_HALO = 1200, N_ORBIT = ORBITS.length * 72;
@@ -247,6 +252,7 @@ var FILLER = 'time year people way day man thing woman life child world school s
   contLights(N_C, 0.22, pos, k * 4); for (i = 0; i < N_CONT; i++, k++) { col[k*4] = 0.98; col[k*4+1] = 0.84; col[k*4+2] = 0.6; col[k*4+3] = 0.4 + rnd() * 0.4; }
   SIB_CONTS.forEach(function(sc){ for (var j = 0; j < 200; j++, k++) setStar(k, onSphere(sc.n, 0.14), 0.2 + rnd() * 0.3, 0.85, 0.35 + rnd() * 0.3); });
   // the city: streets radiating from a bright centre, plus a loose scatter
+  var CITY_LIGHTS = k;
   (function city(){ var e1 = norm(cross(N_CITY, [0, 1, 0])), e2 = cross(N_CITY, e1), streets = [];
     for (var sI = 0; sI < 12; sI++) streets.push(rnd() * Math.PI);
     for (var j = 0; j < N_CITYL; j++, k++) { var dx, dy;
@@ -266,25 +272,61 @@ var FILLER = 'time year people way day man thing woman life child world school s
   // ---- parallel universes ------------------------------------------
   // each universe keeps the city and renames the path above it; the galaxy is regenerated so an arm runs through the city
   var angA = Math.atan2(SY[2], SY[0]), rAnch = Math.hypot(SY[0], SY[2]);
+  var BOOK = 'Do Androids Dream of Electric Sheep?';
   var CHAINS = [
-    ['nouns', 'objects', 'science-related objects', 'androids', 'science-fiction androids'],
-    ['verbs', 'states of mind', 'dreaming', 'dreams about machines', 'dreams in fiction'],
-    ['science fiction', 'novels', 'novels of the 1960s', 'Philip K Dick', 'his titles'],
-    ['electric things', 'electric animals', 'electric sheep', 'imaginary sheep', 'sheep in titles'],
-    ['questions', 'questions as titles', 'questions about machines', 'do machines dream', 'famous versions'],
-    ['things that sleep', 'sleepers', 'sleepers that dream', 'machines that sleep', 'machines in stories']
+    ['nouns', 'objects', 'science-related objects', 'androids', 'science-fiction books', BOOK],
+    ['questions', 'questions in titles', 'book titles that ask', 'questions about machines', 'can machines feel', BOOK],
+    ['films', 'science-fiction films', 'films of the 1980s', 'adaptations', 'their source novels', BOOK, 'adapted as Blade Runner'],
+    ['verbs', 'states of mind', 'dreaming', 'dreams about machines', 'dreams in fiction', BOOK],
+    ['science fiction', 'novels', 'novels of the 1960s', 'Philip K Dick', 'his titles', BOOK],
+    ['electric things', 'electric animals', 'electric sheep', 'imaginary sheep', 'sheep in titles', BOOK]
   ];
   var POOL = ['qualities', 'function words', 'places', 'numbers', 'feelings', 'times', 'people', 'colours'];
-  var UNIVERSES = [{ pos: base.pos, arms: ['qualities', 'nouns', 'function words', 'verbs'], phase: 0, delta: 0, chain: CHAINS[0], surf: pos.slice(CONT_OFF * 4, (CONT_OFF + N_CONT) * 4) }];
+  var PITCH = [0.32, 0.44, 0.36, 0.26, 0.4, 0.29];
+  var UNIVERSES = [{ pos: base.pos, arms: ['qualities', 'nouns', 'function words', 'verbs'], phase: 0, pitch: PITCH[0], delta: 0, chain: CHAINS[0], surf: pos.slice(CONT_OFF * 4, (CONT_OFF + N_CONT) * 4) }];
   for (var u = 1; u < CHAINS.length; u++) (function(u){
-    var phase = u * 0.9, g = genGalaxy(101 + u * 37, phase), delta = angA - armTheta(rAnch, 0, phase);
+    var phase = u * 0.9, g = genGalaxy(11, phase, PITCH[u]), delta = angA - armTheta(rAnch, 0, phase, PITCH[u]);
     rotY(g.pos, delta);
     var others = POOL.slice(u * 2 % POOL.length).concat(POOL).slice(0, 3);
     var surf = new Float32Array(N_CONT * 4); contLights(tilt(N_C, (rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.3), 0.14 + rnd() * 0.16, surf, 0);
-    UNIVERSES.push({ pos: g.pos, arms: [CHAINS[u][0]].concat(others), phase: phase, delta: delta, chain: CHAINS[u], surf: surf });
+    UNIVERSES.push({ pos: g.pos, arms: [CHAINS[u][0]].concat(others), phase: phase, pitch: PITCH[u], delta: delta, chain: CHAINS[u], surf: surf });
   })(u);
-  function armLabelPos(uni, arm){ var th = armTheta(0.5, arm, uni.phase) + uni.delta; return [0.5 * Math.cos(th), 0.01, 0.5 * Math.sin(th)]; }
+  function armLabelPos(uni, arm, r){ r = r || 0.5; var th = armTheta(r, arm, uni.phase, uni.pitch) + uni.delta; return [r * Math.cos(th), 0.01, r * Math.sin(th)]; }
   var universe = 0, prevUniverse = 0, morph = 0, morphing = false, cycling = false, cycleT = 0, universeNext = -1, universeMode = false;
+  var morphRate = 0.025, cycleHold = 3.2;
+
+  // ---- the city's buildings ------------------------------------------
+  // a street grid on the planet's surface; offsets are kept relative to the city centre because
+  // absolute galaxy coordinates in float32 are too coarse for something this small
+  var CITY_C = add(P, N_CITY, PR), BE1 = norm(cross(N_CITY, [0, 1, 0])), BE2 = cross(N_CITY, BE1);
+  var GRID = 14, CITY_R = 0.05 * PR, CELL = CITY_R / GRID;
+  var bldLocal = [], bldR = [];
+  for (var gi = -GRID; gi <= GRID; gi++) for (var gj = -GRID; gj <= GRID; gj++) {
+    if (gi % 4 === 0 || gj % 4 === 0) continue;
+    var rr = Math.hypot(gi, gj) / GRID; if (rr > 1 || rnd() < rr * rr * 0.75) continue;
+    var on = add(add([0, 0, 0], BE1, gi * CELL), BE2, gj * CELL);
+    bldLocal.push(on[0], on[1], on[2], rnd()); bldR.push(rr);
+  }
+  // one extra instance is the ground, flagged by a negative seed
+  var N_BLD = bldR.length; bldLocal.push(0, 0, 0, -1);
+  var bldStatic = new Float32Array(bldLocal), GROUND = [CELL * 0.02, CITY_R * 1.18, CITY_R * 1.18, 0];
+  // one architecture per universe: [height, half width, half depth, taper], taper 1 is a pyramid
+  var BUILD_SHAPES = [
+    function(r, q){ var t = Math.exp(-Math.pow(r * 2.3, 2)); return [CELL * (0.7 + 9 * t * (0.35 + 0.65 * q)), CELL * 0.38, CELL * 0.38, q < 0.12 ? 0.3 : 0]; },
+    function(r, q){ return [CELL * (0.8 + 3.4 * q * (1 - r * 0.6)), CELL * 0.45, CELL * 0.45, 1]; },
+    function(r, q){ var t = Math.exp(-Math.pow(r * 1.5, 2)); if (r < 0.35 && q < 0.1) return [CELL * (5 + 20 * q), CELL * 0.48, CELL * 0.48, 0.85];
+      return [CELL * (1.2 + 13 * t * q + 2 * q), CELL * 0.46, CELL * (0.3 + 0.16 * q), 0.12]; },
+    function(r, q){ var t = Math.exp(-Math.pow(r * 1.8, 2)); return [CELL * (1.4 + 11 * t * q), CELL * 0.3, CELL * 0.3, 0.9]; },
+    function(r, q){ var tall = CELL * (1.2 + 3.6 * q * (1 - r * 0.5)); return q < 0.5 ? [tall, CELL * 0.42, CELL * 0.12, 0] : [tall, CELL * 0.12, CELL * 0.42, 0]; },
+    function(r, q){ var t = Math.exp(-Math.pow(r * 2, 2)); return [CELL * (1.5 + 15 * t * q), CELL * 0.11, CELL * 0.11, 0.5]; }
+  ];
+  UNIVERSES.forEach(function(uni, ui){ var b = new Float32Array((N_BLD + 1) * 4);
+    for (var j = 0; j < N_BLD; j++) { var sh = BUILD_SHAPES[ui](bldR[j], rnd()); b.set(sh, j * 4); }
+    b.set(GROUND, N_BLD * 4); uni.bld = b; });
+  var cityAng = 0;
+  var buildVis = 0;
+  // nearly side on, so the skyline reads against the sky above the ground
+  var CITY_VIEW = tilt(N_CITY, 0, 4.6);
 
   // ---- places and labels -------------------------------------------
   var PLACES = {
@@ -293,16 +335,16 @@ var FILLER = 'time year people way day man thing woman life child world school s
     objects: { level: 2, target: RG, dist: 0.08, name: 'objects' },
     science: { level: 3, target: SY, dist: 0.0125, name: 'science-related objects' },
     androids:{ level: 4, target: P, dist: 0.00115, name: 'androids', face: N_C },
-    scifi:   { level: 5, target: add(P, N_C, PR), dist: 0.0006, name: 'science-fiction androids', face: N_C, surface: true },
-    title:   { level: 6, target: add(P, N_CITY, PR), dist: 0.00018, name: 'Do Androids Dream of Electric Sheep', face: N_CITY, surface: true },
-    universe:   { level: 6, target: add(P, N_CITY, PR), dist: 0.00018, face: N_CITY, universe: 1 },
-    multiverse: { level: 6, target: add(P, N_CITY, PR), dist: 0.00018, face: N_CITY, cycle: true },
-    frontier:   { level: 0, target: [0, 0, 0], dist: 1.0, cycle: true, scale: true }
+    scifi:   { level: 5, target: add(P, N_C, PR), dist: 0.0006, name: 'science-fiction books', face: N_C, surface: true },
+    title:   { level: 6, target: add(P, N_CITY, PR + CELL * 6), dist: 0.000031, name: BOOK, face: CITY_VIEW, surface: true },
+    universe:   { level: 6, target: add(P, N_CITY, PR + CELL * 6), dist: 0.000031, face: CITY_VIEW, universe: 1, cycle: true, hold: 3.4, rate: 1 / 80 },
+    frontier:   { level: 0, target: [0, -0.16, 0], dist: 1.12, cycle: true, scale: true, hold: 0.5, rate: 1 / 210 }
   };
   var LEVEL_KEY = ['galaxy', 'nouns', 'objects', 'science', 'androids', 'scifi', 'title'];
   function mkLabel(cls, text){ var d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text; labelsEl.appendChild(d); return d; }
   var armLabels = [0, 1, 2, 3].map(function(){ return mkLabel('region', ''); });
   var placeLabels = ['objects', 'science', 'androids', 'scifi', 'title'].map(function(key){ return { key: key, level: PLACES[key].level, el: mkLabel('place', PLACES[key].name), target: PLACES[key].target, face: PLACES[key].face, surface: PLACES[key].surface }; });
+  placeLabels.forEach(function(l){ if (l.key === 'title') { l.target = add(P, N_CITY, PR + CELL * 19); l.face = N_CITY; } });
   var sibLabels = [];
   SIB_REGIONS.forEach(function(s){ sibLabels.push({ level: 2, el: mkLabel('place dim', s.name), target: s.pos }); });
   SIB_SYSTEMS.forEach(function(s){ sibLabels.push({ level: 3, el: mkLabel('place dim', s.name), target: s.pos }); });
@@ -310,6 +352,9 @@ var FILLER = 'time year people way day man thing woman life child world school s
   SIB_CONTS.forEach(function(s){ sibLabels.push({ level: 5, el: mkLabel('place dim', s.name), target: add(P, s.n, PR), face: s.n, surface: true }); });
   SIB_CITIES.forEach(function(s){ sibLabels.push({ level: 6, el: mkLabel('place dim', s.name), target: add(P, s.n, PR), face: s.n, surface: true }); });
   var anchorLabel = mkLabel('anchor', 'the city');
+  function pick(key){ if (window.galaxyCtl.onPick) window.galaxyCtl.onPick(key); else window.galaxyCtl.go(key); }
+  armLabels[NOUN_ARM].addEventListener('click', function(){ if (this.classList.contains('click')) pick('nouns'); });
+  placeLabels.forEach(function(l){ l.el.addEventListener('click', function(){ if (l.el.classList.contains('click')) pick(l.key); }); });
 
   // ---- camera --------------------------------------------------------
   // distance is eased in log space so a zoom from 1.0 to 0.0002 moves at a steady visual pace
@@ -334,17 +379,39 @@ var FILLER = 'time year people way day man thing woman life child world school s
 
   var writeB = null, writeA = null;
   function startMorph(u){ prevUniverse = universe; universe = u; if (writeB) writeB(UNIVERSES[u]); morph = 0; morphing = true; }
+  var FACTS = ['<b>128,256</b> tokens: the stars', '<b>16,384</b> dimensions for every token', '<b>733 billion</b> ways to pick three dimensions: the universes', '<b>405 billion</b> parameters, roughly the stars in the Milky Way'];
+  factsEl.innerHTML = FACTS.map(function(t){ return '<div class="fact">' + t + '</div>'; }).join('');
+  var factI = 0, factsOn = false;
+  function setFact(i){ factI = i % FACTS.length; factsEl.querySelectorAll('.fact').forEach(function(d, j){ d.classList.toggle('on', j === factI); }); }
+  function showFacts(on){ factsOn = on; factsEl.classList.toggle('show', on); if (on) setFact(0); }
   function smooth(t){ return t * t * (3 - 2 * t); }
 
-  function placeLabel(l, cls, vis){ var q = project(l.target[0], l.target[1], l.target[2]);
+  function placeLabel(l, cls, vis, click){ var q = project(l.target[0], l.target[1], l.target[2]);
     if (vis && l.surface) { var n = rot(l.face[0], l.face[1], l.face[2]); if (n[2] > -0.05) vis = false; }
     if (vis && (q[0] < -40 || q[0] > W + 40 || q[1] < -20 || q[1] > H + 20)) vis = false;
-    l.el.style.left = q[0] + 'px'; l.el.style.top = q[1] + 'px'; l.el.className = 'lbl ' + cls + (vis ? ' show' : ''); }
+    l.el.style.left = q[0] + 'px'; l.el.style.top = q[1] + 'px'; l.el.className = 'lbl ' + cls + (vis ? ' show' : '') + (vis && click ? ' click' : ''); }
   function renderPath(){
     var chain = UNIVERSES[universe].chain, next = morphing && morph < 0.5 ? UNIVERSES[prevUniverse].chain : chain, n = Math.min(level, 5), html = '';
     for (var i = 0; i < n; i++) html += '<span' + (universeMode && i < 5 && universe !== 0 ? ' class="alt"' : '') + '>' + next[i] + '</span>';
-    if (level === 6) html += '<span class="here">Do Androids Dream of Electric Sheep</span>';
+    if (level === 6) html += '<span class="here">' + next[5] + '</span>';
     pathEl.innerHTML = html; pathEl.style.opacity = level > 0 ? 1 : 0;
+  }
+
+  // the place we are in becomes a title: it rises from where its label was seen, leaving room for what is inside it
+  var titleEl = mkLabel('region title', ''), titleLv = -1, titleFrom = null, titleT = 0, armSeen = null, lastSeen = {};
+  function updateTitle(){
+    var lv = universeMode ? -1 : level, on = lv >= 1 && lv <= 5;
+    if (lv !== titleLv) { titleLv = lv; titleT = 0;
+      titleFrom = on ? (lv === 1 ? lastSeen.nouns : lastSeen[LEVEL_KEY[lv]]) : null;
+      if (on && !titleFrom) { var t = lv === 1 ? A : PLACES[LEVEL_KEY[lv]].target; titleFrom = project(t[0], t[1], t[2]); }
+      if (titleFrom) titleFrom = [Math.max(80, Math.min(W - 80, titleFrom[0])), Math.max(40, Math.min(H - 40, titleFrom[1]))];
+      if (on) titleEl.textContent = lv === 1 ? UNIVERSES[universe].arms[NOUN_ARM] : PLACES[LEVEL_KEY[lv]].name; }
+    titleT = Math.min(1, titleT + (reduce ? 1 : 1 / 75));
+    var e = smooth(titleT), to = [W / 2, H * 0.09], q = on ? [titleFrom[0] + (to[0] - titleFrom[0]) * e, titleFrom[1] + (to[1] - titleFrom[1]) * e] : to;
+    titleEl.style.left = q[0] + 'px'; titleEl.style.top = q[1] + 'px';
+    titleEl.className = 'lbl region title' + (on && alpha > 0.6 ? ' show' : '');
+    if (armSeen) lastSeen.nouns = armSeen;
+    placeLabels.forEach(function(l){ if (l.el.classList.contains('show')) { var p = project(l.target[0], l.target[1], l.target[2]); lastSeen[l.key] = [p[0], p[1]]; } });
   }
 
   var render = null;
@@ -354,26 +421,36 @@ var FILLER = 'time year people way day man thing woman life child world school s
     ['yaw', 'pitch', 'ldist', 'tx', 'ty', 'tz'].forEach(function(p){ cam[p] += (goal[p] - cam[p]) * k; });
     alpha += (alphaGoal - alpha) * 0.06;
     localAlpha += ((level >= 2 ? 1 : 0) - localAlpha) * 0.08;
-    if (morphing) { morph += reduce ? 1 : 0.025; if (morph >= 1) { morph = 0; morphing = false; if (writeA) writeA(UNIVERSES[universe]); } }
+    buildVis += ((level === 6 ? 1 : 0) - buildVis) * (reduce ? 1 : 0.035);
+    if (level === 6 && !reduce) cityAng += 0.0011;
+    if (morphing) { morph += reduce ? 1 : morphRate; if (morph >= 1) { morph = 0; morphing = false; if (writeA) writeA(UNIVERSES[universe]); if (factsOn) setFact(factI + 1); } }
     else if (universeNext >= 0 && universeNext !== universe) { startMorph(universeNext); universeNext = -1; }
     else if (universeNext === universe) universeNext = -1;
-    else if (cycling) { cycleT += 1 / 60; if (cycleT > 3.2) { cycleT = 0; startMorph(universe % (UNIVERSES.length - 1) + 1); } }
+    else if (cycling) { cycleT += 1 / 60; if (cycleT > cycleHold) { cycleT = 0; startMorph((universe + 1) % UNIVERSES.length); } }
     var m = morphing ? smooth(morph) : 0, uniA = UNIVERSES[prevUniverse], uniB = UNIVERSES[universe], showArms = level <= 1 && alpha > 0.6;
-    for (var a = 0; a < 4; a++) { var pa = armLabelPos(morphing ? uniA : uniB, a), pb = armLabelPos(uniB, a), q = project(pa[0] + (pb[0] - pa[0]) * m, pa[1], pa[2] + (pb[2] - pa[2]) * m);
-      var el = armLabels[a]; el.textContent = (morphing && m < 0.5 ? uniA : uniB).arms[a]; el.style.left = q[0] + 'px'; el.style.top = q[1] + 'px';
-      var isNext = level === 0 && !universeMode && a === NOUN_ARM;
-      el.className = 'lbl region' + (showArms ? ' show' : '') + (isNext ? ' next' : (level === 0 && !universeMode ? ' dim' : ''));
-      el.style.opacity = showArms ? (isNext ? 1 : (level === 0 && !universeMode ? 0.32 : 0.75)) * (morphing ? Math.abs(m - 0.5) * 2 : 1) : 0; }
-    placeLabels.forEach(function(l){ var vis = (level === l.level || level === l.level - 1) && alpha > 0.6;
+    for (var a = 0; a < 4; a++) {
+      // inside the noun arm its name becomes a title at the top of the view, so it stays readable above the region
+      var isNext = level === 0 && !universeMode && a === NOUN_ARM, isTitle = level === 1 && !universeMode && a === NOUN_ARM, lr = 0.5;
+      if (a === NOUN_ARM && !isTitle) armSeen = null;
+      var pa = armLabelPos(morphing ? uniA : uniB, a, lr), pb = armLabelPos(uniB, a, lr), q = project(pa[0] + (pb[0] - pa[0]) * m, pa[1], pa[2] + (pb[2] - pa[2]) * m);
+      var el = armLabels[a]; el.textContent = (morphing && m < 0.5 ? uniA : uniB).arms[a];
+      if (a === NOUN_ARM) armSeen = q;
+      el.style.left = q[0] + 'px'; el.style.top = q[1] + 'px';
+      var plain = level <= 1 && !universeMode;
+      el.className = 'lbl region' + (showArms ? ' show' : '') + (isTitle ? ' title' : isNext ? ' next click' : (plain ? ' dim' : ''));
+      el.style.opacity = showArms && !isTitle ? (isNext ? 1 : (plain ? 0.32 : 0.75)) * (morphing ? Math.abs(m - 0.5) * 2 : 1) : 0; }
+    placeLabels.forEach(function(l){ var vis = (level === l.level - 1 || (level === l.level && l.key === 'title')) && alpha > 0.6;
       if (universeMode && universe !== 0 && l.key !== 'title') vis = false;
-      if (l.key === 'title') l.el.textContent = 'Do Androids Dream of Electric Sheep'; else l.el.textContent = universeMode ? UNIVERSES[universe].chain[l.level - 1] : PLACES[l.key].name;
-      placeLabel(l, 'place' + (level === l.level - 1 ? ' next' : ''), vis); });
+      if (l.key === 'title') { var tc = (morphing && morph < 0.5 ? UNIVERSES[prevUniverse] : UNIVERSES[universe]).chain, th = tc[5] + (tc[6] && universeMode ? '<span class="sub">' + tc[6] + '</span>' : '');
+        if (l.html !== th) { l.el.innerHTML = th; l.html = th; } } else l.el.textContent = universeMode ? UNIVERSES[universe].chain[l.level - 1] : PLACES[l.key].name;
+      placeLabel(l, 'place' + (level === l.level - 1 ? ' next' : ''), vis, level === l.level - 1 && !universeMode); });
+    updateTitle();
     sibLabels.forEach(function(l){ placeLabel(l, 'place dim', level === l.level - 1 && !universeMode && alpha > 0.6); });
     var qa = project(SY[0], SY[1], SY[2]); anchorLabel.style.left = qa[0] + 'px'; anchorLabel.style.top = qa[1] + 'px'; anchorLabel.className = 'lbl anchor' + (universeMode && level === 0 ? ' show' : '');
     renderPath();
     var bestBg = -1;
     if (mouse[0] >= 0 && level <= 1) { var bs = 100; for (var w in bgWord) { var q2 = project(pos[w*4], pos[w*4+1], pos[w*4+2]); var ex = q2[0] - mouse[0], ey = q2[1] - mouse[1], ee = (ex*ex + ey*ey) / q2[2]; if (ee < bs) { bs = ee; bestBg = +w; } } }
-    if (bestBg >= 0) { var q3 = project(pos[bestBg*4], pos[bestBg*4+1], pos[bestBg*4+2]); tip.innerHTML = '<b>' + bgWord[bestBg] + '</b><div class="path">one of 50,000</div>'; tip.style.left = Math.min(q3[0] + 14, W - 260) + 'px'; tip.style.top = (q3[1] + 10) + 'px'; tip.classList.add('show'); }
+    if (bestBg >= 0) { var q3 = project(pos[bestBg*4], pos[bestBg*4+1], pos[bestBg*4+2]); tip.innerHTML = '<b>' + bgWord[bestBg] + '</b><div class="path">one of 128,256 tokens</div>'; tip.style.left = Math.min(q3[0] + 14, W - 260) + 'px'; tip.style.top = (q3[1] + 10) + 'px'; tip.classList.add('show'); }
     else tip.classList.remove('show');
     if (render) render();
     requestAnimationFrame(frame);
@@ -381,7 +458,8 @@ var FILLER = 'time year people way day man thing woman life child world school s
 
   // ---- WebGPU ----------------------------------------------------------
   function uniforms(){ return new Float32Array([cam.yaw + spin, cam.pitch, dist(), W / H, cam.tx, cam.ty, cam.tz, Math.min(W, H) / 700,
-    time, alpha, morphing ? smooth(morph) : 0, localAlpha, LOCAL_START, SURF_START, P[0], P[1], P[2], PR, morphing ? prevUniverse : universe, universe, N_CITY[0], N_CITY[1], N_CITY[2], 0]); }
+    time, alpha, morphing ? smooth(morph) : 0, localAlpha, LOCAL_START, SURF_START, P[0], P[1], P[2], PR, morphing ? prevUniverse : universe, universe, N_CITY[0], N_CITY[1], N_CITY[2],
+    smooth(Math.min(1, buildVis)), CITY_LIGHTS, CITY_LIGHTS + N_CITYL, CITY_C[0] - cam.tx, CITY_C[1] - cam.ty, CITY_C[2] - cam.tz, cityAng, 0]); }
   async function initGPU(){
     if (!navigator.gpu) throw new Error('no navigator.gpu');
     var adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw new Error('no adapter');
@@ -389,7 +467,7 @@ var FILLER = 'time year people way day man thing woman life child world school s
     var ctx = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
     ctx.configure({ device: device, format: format, alphaMode: 'opaque' });
     var common = `
-      struct U { yaw: f32, pitch: f32, dist: f32, aspect: f32, tx: f32, ty: f32, tz: f32, scale: f32, time: f32, alpha: f32, morph: f32, localAlpha: f32, localStart: f32, surfStart: f32, pcx: f32, pcy: f32, pcz: f32, pR: f32, uniA: f32, uniB: f32, cnx: f32, cny: f32, cnz: f32, pad: f32 };
+      struct U { yaw: f32, pitch: f32, dist: f32, aspect: f32, tx: f32, ty: f32, tz: f32, scale: f32, time: f32, alpha: f32, morph: f32, localAlpha: f32, localStart: f32, surfStart: f32, pcx: f32, pcy: f32, pcz: f32, pR: f32, uniA: f32, uniB: f32, cnx: f32, cny: f32, cnz: f32, build: f32, cityStart: f32, cityEnd: f32, crx: f32, cry: f32, crz: f32, cityAng: f32, pad1: f32 };
       @group(0) @binding(0) var<uniform> u: U;
       fn rotv(v: vec3f) -> vec3f { let cy = cos(u.yaw); let sy = sin(u.yaw); let cp = cos(u.pitch); let sp = sin(u.pitch);
         let x1 = v.x * cy + v.z * sy; let z1 = -v.x * sy + v.z * cy; return vec3f(x1, v.y * cp - z1 * sp, v.y * sp + z1 * cp); }
@@ -397,8 +475,16 @@ var FILLER = 'time year people way day man thing woman life child world school s
       const corners = array<vec2f, 6>(vec2f(-1,-1), vec2f(1,-1), vec2f(-1,1), vec2f(-1,1), vec2f(1,-1), vec2f(1,1));`;
     var starShader = device.createShaderModule({ code: common + `
       struct VOut { @builtin(position) pos: vec4f, @location(0) col: vec4f, @location(1) uv: vec2f };
+      // swing round the core rather than cutting straight across it, so a universe change reads as the spiral rewinding
+      fn polarMix(a: vec3f, b: vec3f, t: f32) -> vec3f {
+        let ra = length(a.xz); let rb = length(b.xz);
+        if (ra < 1e-5 || rb < 1e-5) { return mix(a, b, t); }
+        let ta = atan2(a.z, a.x); var dt = atan2(b.z, b.x) - ta; dt = dt - 6.2831853 * round(dt / 6.2831853);
+        let r = mix(ra, rb, t); let th = ta + dt * t;
+        return vec3f(r * cos(th), mix(a.y, b.y, t), r * sin(th)); }
       @vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32, @location(0) pa: vec4f, @location(1) c: vec4f, @location(2) pb: vec4f) -> VOut {
-        let pm = mix(pa.xyz, pb.xyz, u.morph);
+        var pm = mix(pa.xyz, pb.xyz, u.morph);
+        if (f32(ii) < u.localStart) { pm = polarMix(pa.xyz, pb.xyz, u.morph); }
         let r = rotv(pm - vec3f(u.tx, u.ty, u.tz)); let d = depth(r.z);
         let q = corners[vi];
         let ph = f32(ii % 97u) * 0.0648 + f32(ii % 13u);
@@ -408,6 +494,7 @@ var FILLER = 'time year people way day man thing woman life child world school s
         var a = mix(pa.w, pb.w, u.morph) * tw * u.alpha * clamp(d, 0.35, 1.3);
         if (f32(ii) >= u.localStart) { a = a * u.localAlpha; }
         if (f32(ii) >= u.surfStart) { let n = rotv((pm - vec3f(u.pcx, u.pcy, u.pcz)) / u.pR); if (n.z > -0.08) { a = 0.0; } }
+        if (f32(ii) >= u.cityStart && f32(ii) < u.cityEnd) { a = a * (1.0 - 0.75 * u.build); }
         var o: VOut;
         o.pos = vec4f(centre.x / u.aspect + q.x * size / u.aspect, centre.y + q.y * size, 0.0, 1.0);
         o.col = vec4f(c.xyz, a); o.uv = q; return o;
@@ -464,35 +551,113 @@ var FILLER = 'time year people way day man thing woman life child world school s
         let edge = (1.0 - smoothstep(0.985, 1.0, r)) * la;
         return vec4f(c * edge, edge);
       }` });
+    var bldShader = device.createShaderModule({ code: common + `
+      struct BOut { @builtin(position) pos: vec4f, @location(0) nrm: vec3f, @location(1) fuv: vec2f, @location(2) info: vec2f, @location(3) loc: vec2f };
+      // a box without a floor: top, then the four walls, two triangles each
+      const bv = array<vec3f, 30>(vec3f(-1,-1,1), vec3f(1,-1,1), vec3f(1,1,1), vec3f(-1,-1,1), vec3f(1,1,1), vec3f(-1,1,1), vec3f(1,-1,0), vec3f(1,1,0), vec3f(1,1,1), vec3f(1,-1,0), vec3f(1,1,1), vec3f(1,-1,1), vec3f(-1,-1,0), vec3f(-1,-1,1), vec3f(-1,1,1), vec3f(-1,-1,0), vec3f(-1,1,1), vec3f(-1,1,0), vec3f(-1,1,0), vec3f(-1,1,1), vec3f(1,1,1), vec3f(-1,1,0), vec3f(1,1,1), vec3f(1,1,0), vec3f(-1,-1,0), vec3f(1,-1,0), vec3f(1,-1,1), vec3f(-1,-1,0), vec3f(1,-1,1), vec3f(-1,-1,1));
+      const fn5 = array<vec3f, 5>(vec3f(0,0,1), vec3f(1,0,0), vec3f(-1,0,0), vec3f(0,1,0), vec3f(0,-1,0));
+      const tints = array<vec3f, 6>(vec3f(0.62,0.66,0.76), vec3f(0.86,0.76,0.52), vec3f(0.36,0.34,0.46), vec3f(0.72,0.6,0.86), vec3f(0.9,0.8,0.6), vec3f(0.5,0.8,0.76));
+      const FLOOR = ${(CELL * 0.3).toExponential(6)};
+      const CELLW = ${CELL.toExponential(6)};
+      @vertex fn vs(@builtin(vertex_index) vi: u32, @location(0) cs: vec4f, @location(1) sa: vec4f, @location(2) sb: vec4f) -> BOut {
+        var o: BOut;
+        var s = mix(sa, sb, u.morph); let ground = cs.w < 0.0;
+        var h = max(s.x * u.build, 1e-9); if (ground) { h = s.x; s = vec4f(s.x, s.yz * u.build, 0.0); }
+        let n = vec3f(u.cnx, u.cny, u.cnz);
+        // the whole city turns about its own up axis, which reads as the camera slowly circling it
+        let ca = cos(u.cityAng); let sa2 = sin(u.cityAng);
+        let b1 = normalize(cross(n, vec3f(0.0, 1.0, 0.0))); let b2 = cross(n, b1);
+        let e1 = b1 * ca + b2 * sa2; let e2 = b2 * ca - b1 * sa2;
+        let off = e1 * dot(cs.xyz, b1) + e2 * dot(cs.xyz, b2);
+        let v = bv[vi]; let face = vi / 6u;
+        let k = 1.0 - s.w * v.z;
+        let wp = vec3f(u.crx, u.cry, u.crz) + off + e1 * (v.x * s.y * k) + e2 * (v.y * s.z * k) + n * (v.z * h);
+        o.loc = vec2f(v.x * s.y, v.y * s.z) / CELLW;
+        let r = rotv(wp); let d = depth(r.z);
+        let fl = fn5[face];
+        // tapered walls lean inwards, so their normal tips up by the taper over the height
+        let wall = normalize(vec3f(fl.x, fl.y, (abs(fl.x) * s.y + abs(fl.y) * s.z) * s.w / h));
+        var ln = wall; if (face == 0u) { ln = fl; }
+        o.nrm = rotv(e1 * ln.x + e2 * ln.y + n * ln.z);
+        var across = v.x * s.y; if (face == 1u || face == 2u) { across = v.y * s.z; }
+        o.fuv = vec2f(across * k, v.z * h) / FLOOR;
+        o.info = vec2f(f32(face), cs.w);
+        let centre = vec2f(r.x * d * 0.92, r.y * d * 0.92 - 0.1);
+        o.pos = vec4f(centre.x / u.aspect, centre.y, clamp(0.5 + r.z / u.dist * 0.05, 0.0, 1.0), 1.0);
+        if (rotv(n).z > -0.05) { o.pos = vec4f(3.0, 3.0, 2.0, 1.0); }
+        return o;
+      }
+      fn h2(p: vec2f) -> f32 { return fract(sin(dot(p, vec2f(127.1, 311.7))) * 43758.5453); }
+      @fragment fn fs(i: BOut) -> @location(0) vec4f {
+        let tint = mix(tints[i32(u.uniA)], tints[i32(u.uniB)], u.morph);
+        if (i.info.y < 0.0) {
+          let rr = length(i.loc); let lim = ${(GRID * 1.18).toFixed(3)} * u.build;
+          if (rr > lim) { discard; }
+          // avenues every fourth cell, matching the gaps left in the building grid
+          let g = i.loc - 4.0 * round(i.loc / 4.0); let st = max(1.0 - smoothstep(0.42, 0.56, abs(g.x)), 1.0 - smoothstep(0.42, 0.56, abs(g.y)));
+          let edge = smoothstep(lim, lim * 0.82, rr);
+          var c = mix(vec3f(0.07, 0.07, 0.09), tint * 0.16, 0.5) + vec3f(0.1, 0.085, 0.06) * st;
+          return vec4f(c * (0.35 + 0.65 * edge), 1.0);
+        }
+        let base = tint * (0.82 + 0.3 * i.info.y);
+        let L = normalize(vec3f(-0.45, 0.2, -0.87));
+        let diff = max(dot(normalize(i.nrm), L), 0.0);
+        var c = base * (0.34 + 0.76 * diff);
+        if (i.info.x > 0.5) {
+          let cell = floor(i.fuv); let f = fract(i.fuv);
+          let win = step(0.28, f.x) * step(f.x, 0.72) * step(0.35, f.y) * step(f.y, 0.7);
+          let lit = step(0.72, h2(cell + vec2f(i.info.y * 91.0, i.info.x * 7.0)));
+          c = mix(c, c * 0.78, win) + vec3f(1.0, 0.8, 0.48) * win * lit * 0.55;
+        } else { c = c * 1.1; }
+        return vec4f(c, 1.0);
+      }` });
     var blend = { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
     var posA = device.createBuffer({ size: pos.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
     var posB = device.createBuffer({ size: pos.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
     var colBuf = device.createBuffer({ size: col.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
     var sphBuf = device.createBuffer({ size: sph.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
-    var uBuf = device.createBuffer({ size: 96, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    var uBuf = device.createBuffer({ size: 128, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    var bStatic = device.createBuffer({ size: bldStatic.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    var bA = device.createBuffer({ size: bldStatic.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    var bB = device.createBuffer({ size: bldStatic.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(bStatic, 0, bldStatic); device.queue.writeBuffer(bA, 0, UNIVERSES[0].bld); device.queue.writeBuffer(bB, 0, UNIVERSES[0].bld);
     device.queue.writeBuffer(posA, 0, pos); device.queue.writeBuffer(posB, 0, pos); device.queue.writeBuffer(colBuf, 0, col); device.queue.writeBuffer(sphBuf, 0, sph);
     // a universe changes the galaxy stars and the main continent's lights; the city and everything anchored to it stays
     var writeU = function(buf, uni){ device.queue.writeBuffer(buf, 0, uni.pos, 0, N_BG * 4); device.queue.writeBuffer(buf, CONT_OFF * 16, uni.surf); };
-    writeB = function(uni){ writeU(posB, uni); }; writeA = function(uni){ writeU(posA, uni); };
+    writeB = function(uni){ writeU(posB, uni); device.queue.writeBuffer(bB, 0, uni.bld); }; writeA = function(uni){ writeU(posA, uni); device.queue.writeBuffer(bA, 0, uni.bld); };
     var inst4 = function(loc){ return { arrayStride: 16, stepMode: 'instance', attributes: [{ shaderLocation: loc, offset: 0, format: 'float32x4' }] }; };
     var starPipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: starShader, entryPoint: 'vs', buffers: [inst4(0), inst4(1), inst4(2)] },
       fragment: { module: starShader, entryPoint: 'fs', targets: [{ format: format, blend: blend }] }, primitive: { topology: 'triangle-list' } });
     var sphPipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: sphereShader, entryPoint: 'vs', buffers: [
         { arrayStride: 32, stepMode: 'instance', attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x4' }, { shaderLocation: 1, offset: 16, format: 'float32x4' }] }] },
       fragment: { module: sphereShader, entryPoint: 'fs', targets: [{ format: format, blend: blend }] }, primitive: { topology: 'triangle-list' } });
+    var bldPipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: bldShader, entryPoint: 'vs', buffers: [inst4(0), inst4(1), inst4(2)] },
+      fragment: { module: bldShader, entryPoint: 'fs', targets: [{ format: format }] }, primitive: { topology: 'triangle-list', cullMode: 'none' },
+      depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' } });
+    var bindB = device.createBindGroup({ layout: bldPipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uBuf } }] });
+    var depthTex = null;
+    function depthView(){ if (!depthTex || depthTex.width !== canvas.width || depthTex.height !== canvas.height) { if (depthTex) depthTex.destroy();
+      depthTex = device.createTexture({ size: [canvas.width, canvas.height], format: 'depth24plus', usage: GPUTextureUsage.RENDER_ATTACHMENT }); } return depthTex.createView(); }
     var bindS = device.createBindGroup({ layout: starPipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uBuf } }] });
     var bindP = device.createBindGroup({ layout: sphPipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uBuf } }] });
     var N_GLOW = 1;
     render = function(){
       device.queue.writeBuffer(uBuf, 0, uniforms());
-      var enc = device.createCommandEncoder();
-      var pass = enc.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), clearValue: { r: 0.039, g: 0.039, b: 0.059, a: 1 }, loadOp: 'clear', storeOp: 'store' }] });
+      var enc = device.createCommandEncoder(), tex = ctx.getCurrentTexture();
+      var pass = enc.beginRenderPass({ colorAttachments: [{ view: tex.createView(), clearValue: { r: 0.039, g: 0.039, b: 0.059, a: 1 }, loadOp: 'clear', storeOp: 'store' }] });
       // stars and orbits, then the spheres over them, then the surface lights over the spheres, then the city glow over the lights
       pass.setPipeline(starPipe); pass.setBindGroup(0, bindS); pass.setVertexBuffer(0, posA); pass.setVertexBuffer(1, colBuf); pass.setVertexBuffer(2, posB); pass.draw(6, SURF_START);
       pass.setPipeline(sphPipe); pass.setBindGroup(0, bindP); pass.setVertexBuffer(0, sphBuf); pass.draw(6, SPH.length - N_GLOW);
       pass.setPipeline(starPipe); pass.setBindGroup(0, bindS); pass.setVertexBuffer(0, posA); pass.setVertexBuffer(1, colBuf); pass.setVertexBuffer(2, posB); pass.draw(6, COUNT - SURF_START, 0, SURF_START);
       pass.setPipeline(sphPipe); pass.setBindGroup(0, bindP); pass.setVertexBuffer(0, sphBuf); pass.draw(6, N_GLOW, 0, SPH.length - N_GLOW);
-      pass.end(); device.queue.submit([enc.finish()]);
+      pass.end();
+      // buildings get their own pass because only they need a depth buffer
+      if (buildVis > 0.002) {
+        var bp = enc.beginRenderPass({ colorAttachments: [{ view: tex.createView(), loadOp: 'load', storeOp: 'store' }],
+          depthStencilAttachment: { view: depthView(), depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' } });
+        bp.setPipeline(bldPipe); bp.setBindGroup(0, bindB); bp.setVertexBuffer(0, bStatic); bp.setVertexBuffer(1, bA); bp.setVertexBuffer(2, bB); bp.draw(30, N_BLD + 1); bp.end();
+      }
+      device.queue.submit([enc.finish()]);
     };
     gpuNote.textContent = 'WebGPU';
   }
@@ -510,27 +675,24 @@ var FILLER = 'time year people way day man thing woman life child world school s
   initGPU().catch(function(err){ console.warn('WebGPU unavailable, using canvas 2D:', err.message); initCanvas2D(); }).then(function(){ requestAnimationFrame(frame); });
 
   // ---- public controls ----------------------------------------------
-  var scaleFacts = [['128,256', 'tokens: stars'], ['16,384', 'dimensions'], ['733 billion', 'ways to draw three of them: universes'], ['405 billion', 'parameters, about the stars in the Milky Way']], scaleI = 0, scaleTimer = null;
-  function showScaleFacts(on){ clearInterval(scaleTimer); scaleEl.classList.toggle('show', on); if (!on) return;
-    var tick = function(){ var f = scaleFacts[scaleI++ % scaleFacts.length]; scaleEl.querySelector('.big').textContent = f[0]; scaleEl.querySelector('.sub').textContent = f[1]; }; tick(); scaleTimer = setInterval(tick, 2600); }
   function syncLevelUI(lv){ document.querySelectorAll('#zoom-ui .lv span').forEach(function(s){ s.classList.toggle('on', lv === +s.getAttribute('data-lv')); }); }
   window.galaxyCtl = {
     setAlpha: function(a){ alphaGoal = a; },
     setDist: function(d){ goal.ldist = Math.log(d); },
     state: function(){ return { cam: cam, goal: goal, level: level, universe: universe, morph: morph, morphing: morphing }; },
-    snap: function(){ Object.keys(goal).forEach(function(p){ cam[p] = goal[p]; }); localAlpha = level >= 2 ? 1 : 0; alpha = alphaGoal; if (universeNext >= 0) { startMorph(universeNext); universeNext = -1; } if (morphing) { morph = 0.999; } },
+    snap: function(){ Object.keys(goal).forEach(function(p){ cam[p] = goal[p]; }); localAlpha = level >= 2 ? 1 : 0; alpha = alphaGoal; buildVis = level === 6 ? 1 : 0; if (universeNext >= 0) { startMorph(universeNext); universeNext = -1; } if (morphing) { morph = 0.999; } },
     go: function(key){
       var p = PLACES[key]; if (!p) return;
       level = p.level; goal.tx = p.target[0]; goal.ty = p.target[1]; goal.tz = p.target[2]; goal.ldist = Math.log(p.dist);
       spinOn = level < 4;
       // surface places turn the camera to face them; the first place after that restores the default view
       if (p.face) { faceCamera(p.face); facing = true; } else if (facing) { facing = false; goal.yaw = 0.6 - spin; goal.pitch = 0.61; }
-      universeMode = !!(p.universe || p.cycle); cycling = !!p.cycle; cycleT = 0;
+      universeMode = !!(p.universe || p.cycle); cycling = !!p.cycle; cycleT = 0; morphRate = p.rate || 0.025; cycleHold = p.hold || 3.2;
       if (p.universe) universeNext = p.universe; else if (!p.cycle) universeNext = 0;
-      showScaleFacts(!!p.scale); syncLevelUI(level);
+      showFacts(!!p.scale); syncLevelUI(level);
     }
   };
-  document.querySelectorAll('#zoom-ui .lv span').forEach(function(s){ s.addEventListener('click', function(){ window.galaxyCtl.go(LEVEL_KEY[+s.getAttribute('data-lv')]); }); });
+  document.querySelectorAll('#zoom-ui .lv span').forEach(function(s){ s.addEventListener('click', function(){ pick(LEVEL_KEY[+s.getAttribute('data-lv')]); }); });
 })();
 
 /* ===================================================================
@@ -548,8 +710,12 @@ function updateView(idx){
   var s = STEPS[idx];
   archEl.classList.toggle('hidden', !s.arch); zoomUI.classList.toggle('hidden', !!s.arch);
   window.galaxyCtl.setAlpha(s.arch ? 0.28 : 1);
-  window.galaxyCtl.go(s.go); if (s.arch) window.galaxyCtl.setDist(1.5);
+  clearTimeout(viaTimer);
+  // a step with a via flies through that place first, so a merged step still shows both levels
+  if (s.via) { window.galaxyCtl.go(s.via); viaTimer = setTimeout(function(){ window.galaxyCtl.go(s.go); }, 2400); } else window.galaxyCtl.go(s.go);
+  if (s.arch) window.galaxyCtl.setDist(1.5);
 }
+var viaTimer = null;
 function updateProgress(idx){ progressContainer.querySelectorAll('.dot').forEach(function(d, i){ d.classList.toggle('active', i === idx); d.classList.toggle('visited', i < idx); }); }
 function updateButtons(idx){ btnPrev.disabled = idx === 0; btnNext.disabled = idx === N_STAGES - 1; }
 function goToStage(idx){ if (idx < 0 || idx >= N_STAGES || idx === currentStage) return; currentStage = idx; updateNarrative(idx); updateView(idx); updateProgress(idx); updateButtons(idx); }
@@ -557,7 +723,9 @@ updateNarrative(0); updateView(0); updateProgress(0); updateButtons(0);
 btnNext.addEventListener('click', function(){ goToStage(currentStage + 1); });
 btnPrev.addEventListener('click', function(){ goToStage(currentStage - 1); });
 document.addEventListener('keydown', function(e){ if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goToStage(currentStage + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); goToStage(currentStage - 1); } });
-narrativeContent.addEventListener('click', function(e){ var z = e.target.closest('.zoom'); if (!z) return; narrativeContent.querySelectorAll('.zoom').forEach(function(x){ x.classList.remove('on'); }); z.classList.add('on'); window.galaxyCtl.go(z.getAttribute('data-zoom')); });
+function pickPlace(key){ for (var i = 0; i < N_STAGES; i++) if (STEPS[i].go === key || STEPS[i].via === key) { if (i !== currentStage) goToStage(i); else window.galaxyCtl.go(key); return; } window.galaxyCtl.go(key); }
+window.galaxyCtl.onPick = pickPlace;
+narrativeContent.addEventListener('click', function(e){ var z = e.target.closest('.zoom'); if (z) pickPlace(z.getAttribute('data-zoom')); });
 </script>
 <script>
 // drafts mode swaps the published pages for the drafts; sessionStorage keeps it across pages but off on a fresh visit
